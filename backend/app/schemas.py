@@ -139,8 +139,23 @@ class ContactResponse(PublicContent):
     message: str
 
 
+class ChatTurn(PublicContent):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=1000)
+
+    @field_validator("content")
+    @classmethod
+    def strip_content(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Conversation content must not be blank")
+        return value
+
+
 class ChatRequest(PublicContent):
     message: str = Field(min_length=2, max_length=1000)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=8)
+    session_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{16,64}$")
 
     @field_validator("message")
     @classmethod

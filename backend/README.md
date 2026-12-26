@@ -77,8 +77,24 @@ backend environment, never in the frontend or Git.
 
 The assistant requires `GROQ_API_KEY`; `GROQ_MODEL` defaults to
 `openai/gpt-oss-20b`. Without the key, `/api/v1/chat` returns HTTP 503.
-Conversation history is not retained or sent; each request contains only the
-current question and approved portfolio context.
+It extracts permitted professional sections from the public resume and retrieves
+relevant records alongside the portfolio data. In local development it reads the
+PDF in `frontend/public`; on Render it checks the public PDF for updates every
+five minutes. An unavailable or unreadable resume returns HTTP 503 rather than
+silently answering without it. Replace the public PDF when updating the resume.
+
+The assistant sends the question, up to eight recent conversation messages, and
+selected public professional records to Groq. Conversation is held in the
+browser and is not stored by the backend. Common contact details and recognizable
+credential patterns are omitted from resume excerpts and visitor messages, but
+visitors should still avoid entering private information. Source records and
+conversation are treated as untrusted data; these safeguards do not guarantee
+that a language model cannot be manipulated or make mistakes.
+
+Chat requests are limited to eight per browser session and 30 total per minute
+per backend process. These in-memory limits reset on restart and do not provide
+distributed or tamper-proof abuse protection; use an external gateway for
+stronger rate limiting.
 
 ## CORS and deployment
 

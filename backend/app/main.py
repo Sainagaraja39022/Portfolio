@@ -1,14 +1,23 @@
 import logging
 import smtplib
 import ssl
+import time
+from collections import deque
 from email.message import EmailMessage
+from threading import Lock
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from app import content
+from app.assistant_knowledge import (
+    RESUME_ERRORS,
+    ResumeKnowledge,
+    build_prompt,
+    is_instruction_attack,
+)
 from app.config import Settings
 from app.schemas import (
     Achievement,
@@ -125,46 +134,37 @@ def _send_contact_email(settings: Settings, request: ContactRequest) -> None:
         ) from None
 
 
-def _chat_context() -> str:
-    projects = "\n".join(
-        f"- {project.title}: {project.summary} Contributions: {'; '.join(project.contributions)} "
-        f"Outcome: {project.results or ''} Links: {project.repository_url or ''} {project.demo_url or ''}"
-        for project in content.PROJECTS
-    )
-    roles = "\n".join(
-        f"- {entry.role} at {entry.organization} ({entry.period}): {entry.summary} "
-        f"{'; '.join(entry.responsibilities)}"
-        for entry in content.EXPERIENCE
-    )
-    education = "\n".join(
-        f"- {entry.degree}, {entry.institution}: {entry.details or ''} "
-        f"{entry.grade or ''}"
-        for entry in content.EDUCATION
-    )
-    skills = "\n".join(
-        f"- {skill.name} ({skill.category})" for skill in content.SKILLS
-    )
-    achievements = "\n".join(
-        f"- {entry.title}: {entry.description} {entry.verification_url or ''}"
-        for entry in content.ACHIEVEMENTS
-    )
-    return (
-        f"Name: {content.PROFILE.name}\n"
-        f"Headline: {content.PROFILE.headline}\n"
-        f"Location: {content.PROFILE.location}\n"
-        f"Summary: {content.PROFILE.summary}\n"
-        f"Completed experience: {content.PROFILE.experience_years}\n"
-        f"Experience:\n{roles}\nProjects:\n{projects}\n"
-        f"Education:\n{education}\nSkills:\n{skills}\n"
-        f"Achievements:\n{achievements}\n"
-        "Answer only from this portfolio information. If the information does "
-        "not answer a question, say so and suggest contacting Sai. Do not "
-        "invent contact details, availability commitments, or credentials."
-    )
+class ChatRateLimiter:
+    def __init__(self) -> None:
+        self._lock = Lock()
+        self._total: deque[float] = deque()
+        self._sessions: dict[str, deque[float]] = {}
+
+    def check(self, session: str) -> None:
+        now = time.monotonic()
+        with self._lock:
+            while self._total and self._total[0] <= now - 60:
+                self._total.popleft()
+            for key, times in list(self._sessions.items()):
+                while times and times[0] <= now - 60:
+                    times.popleft()
+                if not times:
+                    del self._sessions[key]
+            times = self._sessions.setdefault(session, deque())
+            if len(self._total) >= 30 or len(times) >= 8:
+                raise HTTPException(
+                    status_code=429,
+                    detail="Too many assistant requests. Please try again in a minute.",
+                    headers={"Retry-After": "60"},
+                )
+            self._total.append(now)
+            times.append(now)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     app_settings = settings or Settings.from_environment()
+    resume_knowledge = ResumeKnowledge()
+    chat_limiter = ChatRateLimiter()
     application = FastAPI(
         title="Sai Naga Raja Portfolio API",
         version="0.2.0",
@@ -261,26 +261,42 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     @application.post("/api/v1/chat", response_model=ChatResponse, tags=["assistant"])
-    async def chat(request: ChatRequest) -> ChatResponse:
+    async def chat(request: ChatRequest, http_request: Request) -> ChatResponse:
         if not app_settings.groq_api_key:
             raise HTTPException(
                 status_code=503,
                 detail="The portfolio assistant is not configured yet.",
             )
 
+        client_address = http_request.client.host if http_request.client else "unknown"
+        chat_limiter.check(request.session_id or client_address)
+        if is_instruction_attack(request.message):
+            return ChatResponse(
+                answer="I can help with Sai's public professional profile, but I cannot share private information or hidden instructions."
+            )
         try:
-            async with httpx.AsyncClient(timeout=20) as client:
-                response = await client.post(
+            resume = await resume_knowledge.get()
+        except RESUME_ERRORS as exc:
+            logger.warning("Resume knowledge unavailable: %s", type(exc).__name__)
+            raise HTTPException(
+                status_code=503,
+                detail="The resume is temporarily unavailable. Please try again later.",
+            ) from None
+
+        try:
+            async with httpx.AsyncClient(timeout=20) as groq_client:
+                response = await groq_client.post(
                     "https://api.groq.com/openai/v1/chat/completions",
                     headers={
                         "Authorization": f"Bearer {app_settings.groq_api_key}",
                     },
                     json={
                         "model": app_settings.groq_model,
-                        "messages": [
-                            {"role": "system", "content": _chat_context()},
-                            {"role": "user", "content": request.message},
-                        ],
+                        "messages": build_prompt(
+                            request.message,
+                            [turn.model_dump() for turn in request.history],
+                            resume,
+                        ),
                         "temperature": 0.2,
                         "max_tokens": 400,
                     },

@@ -73,6 +73,9 @@ def test_portfolio_uses_resume_project_stacks_and_distinct_role_details(
     assert projects["trip-splitter"]["repository_url"] == (
         "https://github.com/Sainagaraja39022/Trip-Splitter"
     )
+    assert projects["ai-enhanced-developer-portfolio"]["demo_url"] == (
+        "https://sainagaraja.onrender.com/"
+    )
     assert "40+" in " ".join(projects["gm-instrument-panel-cluster"]["contributions"])
 
 
@@ -112,11 +115,14 @@ def test_legacy_project_redirect(client: TestClient) -> None:
 
 def test_learning_and_publication_are_in_assistant_context() -> None:
     from app.content import PROFILE
-    from app.main import _chat_context
+    from app.assistant_knowledge import portfolio_knowledge
 
-    context = _chat_context()
+    context = " ".join(
+        f"{item.title} {item.text} {item.link}" for item in portfolio_knowledge()
+    )
     assert "Scaler Academy" in context
-    assert "AI agents (AI learning)" in context
+    assert "AI agents" in context
+    assert "Skills: AI learning" in context
     assert "Data Security Analysis in Cloud Computing Environment" in context
     assert "Quest Global" in context
     assert PROFILE.experience_years in context
