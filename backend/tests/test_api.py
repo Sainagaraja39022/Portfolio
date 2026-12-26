@@ -1,4 +1,5 @@
 import json
+from datetime import date
 
 import pytest
 import httpx
@@ -6,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings, parse_allowed_origins, parse_smtp_port
 from app.main import create_app
+from app.schemas import Profile
 
 
 @pytest.fixture
@@ -26,11 +28,12 @@ def test_portfolio_endpoint_serves_all_design_content(client: TestClient) -> Non
     assert response.status_code == 200
     portfolio = response.json()
     assert portfolio["profile"]["name"] == "Sai Naga Raja"
-    assert portfolio["profile"]["experience_years"] == "2.5"
+    assert portfolio["profile"]["experience_years"] == client.get("/api/v1/profile").json()["experience_years"]
     assert len(portfolio["experience"]) == 2
     assert [project["slug"] for project in portfolio["projects"]] == [
-        "single-plane-hud",
+        "gm-instrument-panel-cluster",
         "trip-splitter",
+        "ai-enhanced-developer-portfolio",
         "banking-management-system",
         "aws-cloud-project",
     ]
@@ -63,22 +66,60 @@ def test_portfolio_uses_resume_project_stacks_and_distinct_role_details(
         "AWS", "S3", "Lambda", "DynamoDB", "API Gateway"
     ]
     associate = portfolio["experience"][0]
-    assert len(associate["responsibilities"]) == 3
+    assert len(associate["responsibilities"]) == 4
     assert len(portfolio["experience"]) == 2
     assert projects["trip-splitter"]["tags"] == ["HTML", "CSS", "JavaScript"]
     assert projects["trip-splitter"]["repository_url"] == (
         "https://github.com/Sainagaraja39022/Trip-Splitter"
     )
-    assert "40+" not in " ".join(projects["single-plane-hud"]["contributions"])
+    assert "40+" in " ".join(projects["gm-instrument-panel-cluster"]["contributions"])
+
+
+@pytest.mark.parametrize(
+    ("end", "expected"),
+    [(date(2024, 6, 1), "0 months"), (date(2025, 5, 1), "11 months"),
+     (date(2025, 6, 1), "1 year"), (date(2025, 7, 1), "1 year 1 month"),
+     (date(2023, 12, 1), "0 months")],
+)
+def test_experience_month_boundaries_and_end_date(end: date, expected: str) -> None:
+    profile = Profile(name="Test", headline="Test", employment_start=date(2024, 6, 1), employment_end=end)
+    assert profile.experience_years == expected
+
+
+def test_experience_updates_and_future_end_is_capped(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Today(date):
+        current = date(2025, 5, 31)
+
+        @classmethod
+        def today(cls) -> date:
+            return cls.current
+
+    monkeypatch.setattr("app.schemas.date", Today)
+    profile = Profile(name="Test", headline="Test", employment_start=date(2024, 6, 1), employment_end=date(2026, 1, 1))
+    assert profile.experience_years == "11 months"
+    Today.current = date(2025, 6, 1)
+    assert profile.experience_years == "1 year"
+    Today.current = date(2026, 2, 1)
+    assert profile.experience_years == "1 year 7 months"
+
+
+def test_legacy_project_redirect(client: TestClient) -> None:
+    response = client.get("/api/v1/projects/single-plane-hud", follow_redirects=False)
+    assert response.status_code == 308
+    assert response.headers["location"] == "/api/v1/projects/gm-instrument-panel-cluster"
 
 
 def test_learning_and_publication_are_in_assistant_context() -> None:
+    from app.content import PROFILE
     from app.main import _chat_context
 
     context = _chat_context()
     assert "Scaler Academy" in context
     assert "AI agents (AI learning)" in context
     assert "Data Security Analysis in Cloud Computing Environment" in context
+    assert "Quest Global" in context
+    assert PROFILE.experience_years in context
+    assert "https://doi.org/10.1109/ICCMC56507.2023.10083547" in context
 
 
 @pytest.mark.parametrize(

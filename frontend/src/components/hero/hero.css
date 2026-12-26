@@ -373,6 +373,11 @@
   line-height: 1;
 }
 
+.cinematic-stat:first-child strong {
+  font-size: clamp(15px, 1.3vw, 19px);
+  line-height: 1.15;
+}
+
 .cinematic-stat > span {
   display: block;
   color: #f1e4da;

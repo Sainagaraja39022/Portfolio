@@ -1,12 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
 
-const stats = [
-  { value: "2.5", label: "Years of software development" },
-  { value: "40+", label: "Vehicle variants supported" },
-  { value: "8–10%", label: "Coverage improvement contribution" },
-];
-
-export function ProfessionalStats() {
+export function ProfessionalStats({ experience }: { experience: string }) {
+  const stats = [
+    { value: experience, label: "Software development experience" },
+    { value: "40+", label: "Vehicle variants supported" },
+    { value: "8–10%", label: "Coverage improvement contribution" },
+  ];
   return (
     <aside aria-label="Professional snapshot" className="cinematic-stats">
       <p className="cinematic-stats-label">Currently · Hyderabad</p>

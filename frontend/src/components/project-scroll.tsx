@@ -16,7 +16,7 @@ export function ProjectHeading() {
   return (
     <div className="project-heading-mask" ref={ref}>
       <motion.h2 style={{ y: reduced ? "0%" : y, opacity: reduced ? 1 : opacity }}>
-        Engineering case studies
+        Featured Projects
       </motion.h2>
     </div>
   );

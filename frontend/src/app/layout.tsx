@@ -6,7 +6,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Sai Naga Raja | Software Developer | Java Backend & C++",
   description:
-    "Software developer with 2.5 years of production C++ experience, developing Core Java, DSA and backend engineering skills. Explore my projects and experience.",
+    "Software developer with production C++ experience, developing Core Java, DSA and backend engineering skills. Explore my projects and experience.",
+  icons: { icon: "/icon.png" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -16,7 +16,7 @@ import { Navbar } from "./Navbar";
 import { ProfessionalStats } from "./ProfessionalStats";
 import "./hero.css";
 
-export function HeroSection() {
+export function HeroSection({ experience }: { experience: string }) {
   const reduceMotion = useReducedMotionPreference();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -74,7 +74,7 @@ export function HeroSection() {
         <div className="cinematic-intro">
           <h2>I build reliable software and solve complex problems.</h2>
           <p>
-            I&apos;m Sai Naga Raja, a software developer with 2.5 years of
+            I&apos;m Sai Naga Raja, a software developer with {experience} of
             professional experience in C++ software engineering. I bring a
             strong foundation in OOP, debugging, testing and code quality, and
             I&apos;m extending that experience into Java backend development.
@@ -84,7 +84,7 @@ export function HeroSection() {
           </a>
         </div>
         <div className="cinematic-stats-wrap">
-          <ProfessionalStats />
+          <ProfessionalStats experience={experience} />
         </div>
       </section>
     </MotionConfig>

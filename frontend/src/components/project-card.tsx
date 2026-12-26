@@ -68,6 +68,11 @@ export function ProjectCard({
             GitHub repository <span aria-hidden="true">↗</span>
           </a>
         )}
+        {project.demo_url && (
+          <a className="text-link project-repository" href={project.demo_url} rel="noopener noreferrer" target="_blank">
+            Live demo <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </div>
     </motion.article>
   );

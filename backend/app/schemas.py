@@ -1,7 +1,8 @@
 import re
+from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 
 class PublicContent(BaseModel):
@@ -13,11 +14,31 @@ class Profile(PublicContent):
     headline: str
     location: str | None = None
     summary: str = ""
-    experience_years: str | None = None
+    employment_start: date
+    employment_end: date | None = None
     vehicle_models: str | None = None
     coverage_improvement: str | None = None
     current_role: str | None = None
     availability: str | None = None
+
+    @computed_field
+    @property
+    def experience_years(self) -> str:
+        today = date.today()
+        end = min(today, self.employment_end) if self.employment_end else today
+        months = max(
+            0,
+            (end.year - self.employment_start.year) * 12
+            + end.month
+            - self.employment_start.month,
+        )
+        years, remaining = divmod(months, 12)
+        parts = []
+        if years:
+            parts.append(f"{years} {'year' if years == 1 else 'years'}")
+        if remaining or not years:
+            parts.append(f"{remaining} {'month' if remaining == 1 else 'months'}")
+        return " ".join(parts)
 
 
 class EducationEntry(PublicContent):

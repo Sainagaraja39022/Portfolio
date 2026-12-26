@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ApiError } from "../../../components/api-error";
 import { SiteFooter } from "../../../components/site-footer";
 import { SiteHeader } from "../../../components/site-header";
@@ -15,6 +15,9 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (slug === "single-plane-hud") {
+    permanentRedirect("/work/gm-instrument-panel-cluster");
+  }
   const result = await getPortfolio();
   if (result.data === null) {
     return <ApiError message={result.error} />;

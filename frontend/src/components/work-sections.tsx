@@ -4,7 +4,7 @@ import { ProjectHeading, ProjectScroll } from "./project-scroll";
 import { ScrollReveal } from "./scroll-reveal";
 import { SkillMarquee } from "./skill-marquee";
 
-type WorkContent = Pick<Portfolio, "experience" | "projects" | "skills">;
+type WorkContent = Pick<Portfolio, "profile" | "experience" | "projects" | "skills">;
 
 export function WorkSections({
   content,
@@ -13,8 +13,12 @@ export function WorkSections({
   content: WorkContent;
   embedded?: boolean;
 }) {
-  const { experience, projects, skills } = content;
-  const skillGroups = [...new Set(skills.map((skill) => skill.category))];
+  const { profile, experience, projects, skills } = content;
+  const applications = [
+    { title: "Production Engineering", description: "C++/OOP, HMI development, performance optimization, debugging, validation and code quality." },
+    { title: "Java & Backend", description: "Ongoing Core Java and DSA learning, Spring Boot fundamentals and academic API and database projects." },
+    { title: "AI & Automation", description: "Structured training in LLMs, prompting, RAG, AI agents, multi-agent systems and workflow automation." },
+  ];
   const Heading = embedded ? "h2" : "h1";
 
   return (
@@ -22,9 +26,9 @@ export function WorkSections({
       <section className="work-experience section-shell" id={embedded ? "work" : undefined}>
         <div className="section-intro">
           <p className="eyebrow">Work experience</p>
-          <Heading>2.5 years of <span>production software engineering.</span></Heading>
+          <Heading>{profile.experience_years} of <span>production software engineering.</span></Heading>
           <p>
-            People Tech Group · Client: General Motors (Hyderabad).
+            Quest Global · Client: General Motors (Hyderabad).
           </p>
         </div>
         <ScrollReveal className="experience-list">
@@ -69,27 +73,18 @@ export function WorkSections({
         <div className="section-heading">
           <div>
             <p className="eyebrow">Technical skills &amp; open source</p>
-            <HorizontalMarquee direction="right"><h2>Capabilities matrix</h2></HorizontalMarquee>
+            <HorizontalMarquee direction="right"><h2>Tools &amp; Technologies</h2></HorizontalMarquee>
           </div>
         </div>
         <SkillMarquee skills={skills.map((skill) => skill.name)} />
+        <h3>How I Apply My Skills</h3>
         <ScrollReveal className="capabilities-grid">
-          {skillGroups.map((group) => (
-            <article className="capability-card" data-reveal key={group}>
-              <h3>{group}</h3>
-              <div className="tag-row">
-                {skills
-                  .filter((skill) => skill.category === group)
-                  .map((skill) => <span className="tag" key={skill.name}>{skill.name}</span>)}
-              </div>
+          {applications.map((item) => (
+            <article className="capability-card" data-reveal key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
             </article>
           ))}
-          <article className="capability-card capability-github" data-reveal>
-            <h3>GitHub repositories</h3>
-            <a className="text-link" href="https://github.com/Sainagaraja39022/Trip-Splitter" rel="noopener noreferrer" target="_blank">
-              Trip Splitter repository ↗
-            </a>
-          </article>
         </ScrollReveal>
       </section>
     </>

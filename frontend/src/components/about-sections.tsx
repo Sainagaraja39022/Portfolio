@@ -40,6 +40,7 @@ export function AboutSections({
           </div>
         </div>
         <div className="about-details">
+          <p className="about-experience">{profile.experience_years} of professional software experience</p>
           <WordScrub paragraphs={[profile.summary]} />
           <aside className="interests-card">
             <p className="eyebrow">Building on the foundation</p>
@@ -54,7 +55,7 @@ export function AboutSections({
       <section className="about-principles section-shell">
         <div className="section-intro">
           <p className="eyebrow">Philosophy</p>
-          <h2>Four habits I ship <span>every feature</span> with.</h2>
+          <h2>How I Approach <span>Engineering</span></h2>
         </div>
         <ScrollReveal className="principles-grid">
           {principles.map((principle, index) => (
@@ -83,14 +84,14 @@ export function EducationSections({
         <div className="section-heading">
           <div>
             <p className="eyebrow">Education &amp; continuous learning</p>
-            <HorizontalMarquee direction="right"><h2>Academic foundation</h2></HorizontalMarquee>
+            <HorizontalMarquee direction="right"><h2>Education &amp; Continuous Learning</h2></HorizontalMarquee>
           </div>
         </div>
         <ScrollReveal className="education-grid">
           {education.map((item, index) => (
             <article className="education-card" data-reveal key={item.degree}>
               <p className="eyebrow">
-                {index === 0 ? "Undergraduate" : index === 1 ? "Diploma" : "Specialization"}
+                {index === 0 ? "Bachelor's Degree" : index === 1 ? "Diploma" : "Professional Development"}
               </p>
               <h3>{item.degree}</h3>
               {item.institution && <p>{item.institution}</p>}
@@ -106,7 +107,7 @@ export function EducationSections({
 
       <section className="achievements-section section-shell">
         <p className="eyebrow">Achievements &amp; publication</p>
-        <h2>Recognitions &amp; milestones</h2>
+        <h2>Awards, Certifications &amp; Research</h2>
         <ScrollReveal className="achievement-list">
           {achievements.map((achievement, index) => (
             <article className="achievement-row" data-reveal key={achievement.title}>
@@ -124,7 +125,7 @@ export function EducationSections({
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  View credential ↗
+                  {achievement.category === "Award" ? "View Certificate" : "View Publication"} ↗
                 </a>
               )}
             </article>

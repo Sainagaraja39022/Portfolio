@@ -14,7 +14,7 @@ export function AssistantChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      text: "Ask about Sai's 2.5 years in C++/Qt automotive HUD systems, his project work, or Java & Spring Boot learning.",
+      text: "Ask about Sai's C++/Qt automotive experience, project work, or Java & Spring Boot learning.",
     },
   ]);
   const [question, setQuestion] = useState("");

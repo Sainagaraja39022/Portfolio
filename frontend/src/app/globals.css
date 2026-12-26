@@ -2333,6 +2333,42 @@ html {
   animation-play-state: paused;
 }
 
+@media (min-width: 761px) {
+  .about-intro {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 4%;
+  }
+
+  .about-visual {
+    width: min(100%, 430px);
+  }
+
+  .about-details {
+    gap: 16px;
+  }
+
+  .contact-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.about-experience {
+  margin: 0;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.interests-card li,
+.education-card p,
+.achievement-row p,
+.capability-card p,
+.contact-lede,
+.contact-form-wrap > p {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
 @media (max-width: 900px) {
   html {
     scroll-padding-top: 7rem;

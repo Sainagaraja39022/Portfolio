@@ -6,6 +6,7 @@ from email.message import EmailMessage
 import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from app import content
 from app.config import Settings
@@ -126,10 +127,13 @@ def _send_contact_email(settings: Settings, request: ContactRequest) -> None:
 
 def _chat_context() -> str:
     projects = "\n".join(
-        f"- {project.title}: {project.summary}" for project in content.PROJECTS
+        f"- {project.title}: {project.summary} Contributions: {'; '.join(project.contributions)} "
+        f"Outcome: {project.results or ''} Links: {project.repository_url or ''} {project.demo_url or ''}"
+        for project in content.PROJECTS
     )
     roles = "\n".join(
-        f"- {entry.role} at {entry.organization} ({entry.period}): {entry.summary}"
+        f"- {entry.role} at {entry.organization} ({entry.period}): {entry.summary} "
+        f"{'; '.join(entry.responsibilities)}"
         for entry in content.EXPERIENCE
     )
     education = "\n".join(
@@ -141,13 +145,15 @@ def _chat_context() -> str:
         f"- {skill.name} ({skill.category})" for skill in content.SKILLS
     )
     achievements = "\n".join(
-        f"- {entry.title}: {entry.description}" for entry in content.ACHIEVEMENTS
+        f"- {entry.title}: {entry.description} {entry.verification_url or ''}"
+        for entry in content.ACHIEVEMENTS
     )
     return (
         f"Name: {content.PROFILE.name}\n"
         f"Headline: {content.PROFILE.headline}\n"
         f"Location: {content.PROFILE.location}\n"
         f"Summary: {content.PROFILE.summary}\n"
+        f"Completed experience: {content.PROFILE.experience_years}\n"
         f"Experience:\n{roles}\nProjects:\n{projects}\n"
         f"Education:\n{education}\nSkills:\n{skills}\n"
         f"Achievements:\n{achievements}\n"
@@ -224,7 +230,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @application.get(
         "/api/v1/projects/{slug}", response_model=Project, tags=["public content"]
     )
-    def get_project(slug: str) -> Project:
+    def get_project(slug: str) -> Project | RedirectResponse:
+        if slug == "single-plane-hud":
+            return RedirectResponse(
+                "/api/v1/projects/gm-instrument-panel-cluster", status_code=308
+            )
         for project in content.PROJECTS:
             if project.slug == slug:
                 return project

@@ -17,7 +17,7 @@ export default async function Home() {
   return (
     <>
       <main>
-        <HeroSection />
+        <HeroSection experience={result.data.profile.experience_years} />
         <div aria-label="Build, debug, test, optimize, deliver" className="engineering-marquee" role="img">
           <div aria-hidden="true" className="engineering-marquee-track">
             {[0, 1].map((copy) => (

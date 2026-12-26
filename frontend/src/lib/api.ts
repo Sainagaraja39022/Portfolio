@@ -3,7 +3,9 @@ export type Profile = {
   headline: string;
   location: string | null;
   summary: string;
-  experience_years: string | null;
+  employment_start: string;
+  employment_end: string | null;
+  experience_years: string;
   vehicle_models: string | null;
   coverage_improvement: string | null;
   current_role: string | null;

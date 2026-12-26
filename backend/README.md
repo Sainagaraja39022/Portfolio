@@ -50,9 +50,14 @@ chat. The same variables must be configured on the backend host for deployment.
 | POST | `/api/v1/chat` | Ask the optional Groq portfolio assistant |
 
 Portfolio content is maintained in `app/content.py`. Project artwork is
-illustrative and does not contain proprietary client visuals. Repository URLs,
+illustrative where labeled and does not contain proprietary client visuals. Repository URLs,
 demo URLs, and achievement verification links remain absent when none were
 provided.
+
+The profile's completed experience is calculated on each request from
+`employment_start` (month granularity) and the current date. Set
+`employment_end` in `app/content.py` when employment ends; future end dates
+are capped at the current month.
 
 Contact requests are validated and sent by SMTP or Resend; they are not persisted.
 Configure `SMTP_HOST`, `SMTP_FROM_EMAIL`, and `CONTACT_TO_EMAIL`, plus optional

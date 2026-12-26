@@ -11,6 +11,7 @@ export function SkillMarquee({ skills }: { skills: string[] }) {
 
   return (
     <div className="skill-marquee">
+      <p className="visually-hidden">Technologies: {skills.join(", ")}.</p>
       <div aria-hidden="true">
         {[skills.filter((_, index) => index % 2 === 0), skills.filter((_, index) => index % 2 === 1)].filter((row) => row.length > 0).map((row, rowIndex) => (
           <div className="skill-ribbon-mask" key={rowIndex}>
