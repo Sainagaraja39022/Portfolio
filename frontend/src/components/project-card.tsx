@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import type { Project } from "../lib/api";
-import { isConceptualProjectImage, isProjectScreenshot } from "../lib/project-images";
+import { isConceptualProjectImage, isFullFrameProjectImage, isProjectScreenshot } from "../lib/project-images";
 import { useReducedMotionPreference } from "./use-reduced-motion";
 
 export function ProjectCard({
@@ -38,11 +38,14 @@ export function ProjectCard({
         aria-label={`Read the ${project.title} case study`}
       >
         {project.image ? (
-          <motion.div className="project-image-motion" style={{ y: reduced ? "0%" : imageY }}>
+          <motion.div
+            className={`project-image-motion${isFullFrameProjectImage(project.image) ? " project-image-static" : ""}`}
+            style={{ y: reduced || isFullFrameProjectImage(project.image) ? "0%" : imageY }}
+          >
             <Image
               src={project.image}
               alt={`${project.title} ${isConceptualProjectImage(project.image) ? "conceptual illustration" : "project visual"}`}
-              className={isProjectScreenshot(project.image) ? "project-screenshot" : undefined}
+              className={isFullFrameProjectImage(project.image) ? "project-full-image" : isProjectScreenshot(project.image) ? "project-screenshot" : undefined}
               fill
               sizes="(max-width: 760px) 100vw, 50vw"
             />

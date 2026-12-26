@@ -51,7 +51,15 @@ export function AboutSections({
               <p className="eyebrow">Building on the foundation</p>
               <h2>Currently learning</h2>
               <ol>
-                {interests.map((interest) => <li key={interest}><span>{interest}</span></li>)}
+                {interests.map((interest) => (
+                  <li key={interest}>
+                    <svg aria-hidden="true" className="interest-sparkle" viewBox="0 0 16 16">
+                      <path d="M8 1.5c.6 3.5 2 4.9 5.5 5.5C10 7.6 8.6 9 8 12.5 7.4 9 6 7.6 2.5 7 6 6.4 7.4 5 8 1.5Z" fill="currentColor" />
+                      <path d="M13 10.5v3m-1.5-1.5h3" fill="none" stroke="currentColor" strokeLinecap="round" />
+                    </svg>
+                    <span>{interest}</span>
+                  </li>
+                ))}
               </ol>
             </div>
             <DecorativeIllustration className="learning-orbit-art" variant="orbit" />

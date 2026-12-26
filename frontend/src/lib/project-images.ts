@@ -12,3 +12,7 @@ export function isProjectScreenshot(image: string | null): boolean {
   return image === "/images/trip-splitter-screenshot.png"
     || image === "/images/portfolio-screenshot.png";
 }
+
+export function isFullFrameProjectImage(image: string | null): boolean {
+  return image === "/images/aws-project.svg";
+}

@@ -12,7 +12,7 @@ export function DecorativeIllustration({
   variant,
   className,
 }: {
-  variant: "code" | "orbit" | "circuit" | "arrow";
+  variant: "code" | "orbit" | "circuit" | "arrow" | "terminal";
   className: string;
 }) {
   const reduced = useReducedMotionPreference();
@@ -29,14 +29,21 @@ export function DecorativeIllustration({
       strokeWidth="1.5"
       transition={{ duration: 1.2, ease: "easeOut" }}
       variants={strokes}
-      viewBox="0 0 160 120"
+      viewBox={variant === "code" ? "0 0 200 160" : "0 0 160 120"}
       viewport={{ once: true, amount: 0.3 }}
       whileInView="visible"
     >
       {variant === "code" && (
         <>
-          <motion.path variants={strokes} d="M56 21c-13 0-13 9-13 21v5c0 10-4 13-13 13 9 0 13 3 13 13v5c0 12 0 21 13 21M104 21c13 0 13 9 13 21v5c0 10 4 13 13 13-9 0-13 3-13 13v5c0 12 0 21-13 21" />
-          <motion.path variants={strokes} d="m75 47-12 13 12 13m10-26 12 13-12 13m-3-31-5 36M22 18v12m-6-6h12m111 57v10m-5-5h10" />
+          <motion.g fill="#f3e7d8" fontFamily="monospace" fontSize="16" fontStyle="italic" stroke="none" variants={strokes}>
+            <text x="6" y="24"><tspan fill="#e2aa68">while</tspan> (alive) {"{"}</text>
+            <text x="23" y="47"><tspan fill="#e2aa68">learn</tspan>();</text>
+            <text x="23" y="70"><tspan fill="#e2aa68">build</tspan>();</text>
+            <text x="23" y="93"><tspan fill="#e2aa68">debug</tspan>();</text>
+            <text x="23" y="116"><tspan fill="#e2aa68">repeat</tspan>();</text>
+            <text x="6" y="139">{"}"}</text>
+          </motion.g>
+          <motion.path variants={strokes} d="M32 145c29 5 72 5 104 0m18-27v10m-5-5h10" />
         </>
       )}
       {variant === "orbit" && (
@@ -64,6 +71,13 @@ export function DecorativeIllustration({
       )}
       {variant === "arrow" && (
         <motion.path variants={strokes} d="M16 25c15 2 22 17 42 17 22 0 30-16 51-12 17 3 24 17 22 40m-11-8 11 10 9-13M26 66v10m-5-5h10" />
+      )}
+      {variant === "terminal" && (
+        <>
+          <motion.path variants={strokes} d="m15 46 12 10-12 10m22 0h24M75 56h18l12-16h28m-28 16 12 16h16M137 28v10m-5-5h10" />
+          <motion.circle variants={strokes} cx="137" cy="40" r="4" />
+          <motion.circle variants={strokes} cx="137" cy="72" r="4" />
+        </>
       )}
     </motion.svg>
   );

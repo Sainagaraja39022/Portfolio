@@ -605,7 +605,9 @@ h2 span,
 }
 
 .project-image img.project-screenshot,
-.case-image img.project-screenshot {
+.case-image img.project-screenshot,
+.project-image img.project-full-image,
+.case-image img.project-full-image {
   object-fit: contain;
   background: #100e0c;
 }
@@ -615,8 +617,16 @@ h2 span,
   inset: -5% 0;
 }
 
+.project-image-static {
+  inset: 0 0 36px;
+}
+
 .project-card:hover .project-image img {
   transform: scale(1.025);
+}
+
+.project-card:hover .project-image img.project-full-image {
+  transform: none;
 }
 
 .image-placeholder {
@@ -711,10 +721,19 @@ h2 span,
   min-height: 82px;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 20px;
   padding: 17px 3.2%;
   border-top: 1px solid var(--border);
   background: var(--surface);
+}
+
+.footer-copyright {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
 }
 
 .site-footer strong {
@@ -829,25 +848,22 @@ h2 span,
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: interests;
 }
 
 .interests-card li {
   display: grid;
-  grid-template-columns: 27px 1fr;
-  align-items: baseline;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
   gap: 8px;
   color: var(--muted);
   font-size: 12px;
-  counter-increment: interests;
 }
 
-.interests-card li::before {
+.interest-sparkle {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.3em;
   color: var(--accent);
-  content: "0" counter(interests);
-  font-family: var(--mono);
-  font-size: 9px;
-  line-height: inherit;
 }
 
 .about-principles {
@@ -1128,6 +1144,10 @@ h2 span,
   object-fit: cover;
 }
 
+.case-image img.project-full-image {
+  height: calc(100% - 48px) !important;
+}
+
 .case-image:has(img[src$="single-plane-hud.png"]) img {
   object-fit: contain;
   background: #101316;
@@ -1271,7 +1291,7 @@ h2 span,
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
   align-items: center;
-  gap: clamp(24px, 5vw, 72px);
+  gap: clamp(24px, 3vw, 45px);
   padding: clamp(24px, 3vw, 42px) 0;
   border-bottom: 1px solid var(--border);
   background: radial-gradient(ellipse at 70% 50%, rgba(181, 73, 21, 0.18), transparent 56%);
@@ -2056,15 +2076,10 @@ h2 span,
   display: inline-block;
 }
 
-.scrub-word-highlight,
 .scrub-word-light {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-
-.scrub-word-highlight {
-  color: #ffd05a;
 }
 
 .scrub-word-light {
@@ -2406,7 +2421,8 @@ html {
 .about-code-art,
 .learning-orbit-art,
 .work-circuit-art,
-.project-arrow-art {
+.project-arrow-art,
+.contact-engineering-art {
   display: none;
 }
 
@@ -2454,7 +2470,7 @@ html {
 @media (min-width: 1101px) {
   .about-code-art {
     display: block;
-    width: min(72px, 14%);
+    width: min(150px, 30%);
   }
 
   .interests-card {
@@ -2482,6 +2498,11 @@ html {
   }
 
   .project-arrow-art {
+    display: block;
+    width: 110px;
+  }
+
+  .contact-engineering-art {
     display: block;
     width: 110px;
   }
@@ -2513,10 +2534,6 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scrub-word-highlight {
-    opacity: 0 !important;
-  }
-
   .scrub-word-light {
     opacity: 1 !important;
   }

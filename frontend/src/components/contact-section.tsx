@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { AssistantChat } from "./assistant-chat";
 import { ContactForm } from "./contact-form";
-import { ContactBadge } from "./decorative-illustration";
+import { ContactBadge, DecorativeIllustration } from "./decorative-illustration";
 
 export function ContactSection({ embedded = false }: { embedded?: boolean }) {
   const Heading = embedded ? "h2" : "h1";
@@ -30,6 +30,7 @@ export function ContactSection({ embedded = false }: { embedded?: boolean }) {
               <a href="/Sai_Naga_Raja_SDE.pdf" rel="noopener noreferrer" target="_blank">View Resume ↗</a>
             </nav>
             <ContactBadge />
+            <DecorativeIllustration className="contact-engineering-art" variant="terminal" />
           </div>
         </div>
         <Image

@@ -17,21 +17,12 @@ function ScrubWord({
   progress: MotionValue<number>;
   reduced: boolean;
 }) {
-  const start = (index / count) * 0.94;
-  const highlight = useTransform(
-    progress,
-    [start, start + 0.008, start + 0.04, start + 0.06],
-    [0, 1, 1, 0],
-  );
-  const white = useTransform(progress, [start + 0.04, start + 0.06], [0, 1]);
+  const white = useTransform(progress, [index / count, (index + 1) / count], [0, 1]);
 
   return (
     <>
       <span className="scrub-word">
         {word}
-        <motion.span aria-hidden="true" className="scrub-word-highlight" style={{ opacity: reduced ? 0 : highlight }}>
-          {word}
-        </motion.span>
         <motion.span aria-hidden="true" className="scrub-word-light" style={{ opacity: reduced ? 1 : white }}>
           {word}
         </motion.span>
