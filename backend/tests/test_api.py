@@ -1,7 +1,8 @@
 import pytest
+import httpx
 from fastapi.testclient import TestClient
 
-from app.config import Settings, parse_allowed_origins
+from app.config import Settings, parse_allowed_origins, parse_smtp_port
 from app.main import create_app
 
 
@@ -17,26 +18,38 @@ def test_health_endpoint(client: TestClient) -> None:
     assert response.json() == {"status": "ok", "service": "portfolio-api"}
 
 
-def test_profile_and_education_only_expose_documented_details(
+def test_portfolio_endpoint_serves_all_design_content(client: TestClient) -> None:
+    response = client.get("/api/v1/portfolio")
+
+    assert response.status_code == 200
+    portfolio = response.json()
+    assert portfolio["profile"]["name"] == "Sai Naga Raja"
+    assert portfolio["profile"]["experience_years"] == "2.5"
+    assert len(portfolio["experience"]) == 2
+    assert [project["slug"] for project in portfolio["projects"]] == [
+        "single-plane-hud",
+        "trip-splitter",
+        "banking-management-system",
+        "aws-cloud-project",
+    ]
+    assert portfolio["projects"][0]["metrics"] == [
+        "40+ vehicle models",
+        "8–10% test coverage improvement",
+    ]
+
+
+def test_profile_and_education_endpoints_serve_portfolio_content(
     client: TestClient,
 ) -> None:
     profile = client.get("/api/v1/profile")
     education = client.get("/api/v1/education")
 
     assert profile.status_code == 200
-    assert profile.json() == {
-        "name": "Sai Naga Raja Agraharapu",
-        "headline": "Software Developer",
-        "location": "Hyderabad, Telangana, India",
-    }
+    assert profile.json()["name"] == "Sai Naga Raja"
+    assert profile.json()["headline"] == "Software Developer | Java & Backend Engineering"
     assert education.status_code == 200
-    assert education.json() == [
-        {
-            "degree": "B.Tech in Computer Science and Engineering",
-            "institution": "KL University",
-            "completion_year": 2024,
-        }
-    ]
+    assert education.json()[0]["institution"] == "KL University"
+    assert education.json()[0]["grade"] == "9.04 CGPA"
 
 
 @pytest.mark.parametrize(
@@ -48,13 +61,13 @@ def test_profile_and_education_only_expose_documented_details(
         "/api/v1/achievements",
     ],
 )
-def test_unverified_content_collections_are_empty(
+def test_published_content_collections_are_available(
     client: TestClient, path: str
 ) -> None:
     response = client.get(path)
 
     assert response.status_code == 200
-    assert response.json() == []
+    assert response.json()
 
 
 def test_missing_project_detail_returns_not_found(client: TestClient) -> None:
@@ -82,26 +95,164 @@ def test_cors_allows_configured_origin_only() -> None:
     assert "access-control-allow-origin" not in disallowed.headers
 
 
-def test_cors_preflight_rejects_non_get_methods() -> None:
+def test_cors_preflight_allows_contact_post() -> None:
     client = TestClient(
         create_app(Settings(allowed_origins=("https://portfolio.example",)))
     )
 
     response = client.options(
-        "/api/v1/profile",
+        "/api/v1/contact",
         headers={
             "Origin": "https://portfolio.example",
             "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
         },
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-methods"]
+
+
+def test_contact_requires_configured_delivery(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/contact",
+        json={
+            "name": "Priya Sharma",
+            "email": "priya@example.com",
+            "subject": "Java Backend Developer Opportunity",
+            "message": "Please share a few details about the role.",
+            "inquiry_type": "Hiring",
+        },
+    )
+
+    assert response.status_code == 503
+    assert "not configured" in response.json()["detail"]
+
+
+def test_contact_reports_success_only_after_email_delivery(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sent_messages = []
+
+    class FakeSMTP:
+        def __init__(self, host: str, port: int, timeout: int) -> None:
+            assert (host, port, timeout) == ("smtp.example.com", 587, 10)
+
+        def __enter__(self) -> "FakeSMTP":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def starttls(self, context: object) -> None:
+            return None
+
+        def login(self, username: str, password: str) -> None:
+            assert (username, password) == ("mailer", "secret")
+
+        def send_message(self, message: object) -> None:
+            sent_messages.append(message)
+
+    monkeypatch.setattr("app.main.smtplib.SMTP", FakeSMTP)
+    client = TestClient(
+        create_app(
+            Settings(
+                allowed_origins=(),
+                smtp_host="smtp.example.com",
+                smtp_username="mailer",
+                smtp_password="secret",
+                smtp_from_email="portfolio@example.com",
+                contact_to_email="owner@example.com",
+            )
+        )
+    )
+    response = client.post(
+        "/api/v1/contact",
+        json={
+            "name": "Priya Sharma",
+            "email": "priya@example.com",
+            "subject": "Backend role",
+            "message": "Please share role details and interview slots.",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "sent"
+    assert len(sent_messages) == 1
+
+
+def test_contact_rejects_invalid_email_and_honeypot(client: TestClient) -> None:
+    payload = {
+        "name": "Priya Sharma",
+        "email": "not-an-email",
+        "subject": "A valid subject",
+        "message": "A sufficiently long message body.",
+    }
+    invalid_email = client.post("/api/v1/contact", json=payload)
+    payload["email"] = "priya@example.com"
+    payload["website"] = "spam"
+    honeypot = client.post("/api/v1/contact", json=payload)
+
+    assert invalid_email.status_code == 422
+    assert honeypot.status_code == 422
+
+
+def test_chat_reports_missing_provider_configuration(client: TestClient) -> None:
+    blank = client.post("/api/v1/chat", json={"message": "  "})
+    response = client.post("/api/v1/chat", json={"message": "Tell me about his work"})
+
+    assert blank.status_code == 422
+    assert response.status_code == 503
+    assert "not configured" in response.json()["detail"]
+
+
+def test_chat_uses_groq_server_side(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    real_async_client = httpx.AsyncClient
+
+    def groq_response(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "api.groq.com"
+        assert request.headers["Authorization"] == "Bearer test-key"
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "Sai works on C++/Qt HUD software."}}]},
+        )
+
+    def mocked_client(timeout: int) -> httpx.AsyncClient:
+        return real_async_client(
+            transport=httpx.MockTransport(groq_response), timeout=timeout
+        )
+
+    monkeypatch.setattr("app.main.httpx.AsyncClient", mocked_client)
+    client = TestClient(
+        create_app(
+            Settings(
+                allowed_origins=(),
+                groq_api_key="test-key",
+            )
+        )
+    )
+    response = client.post(
+        "/api/v1/chat", json={"message": "Tell me about his production work"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"answer": "Sai works on C++/Qt HUD software."}
 
 
 def test_allowed_origins_are_deduplicated() -> None:
     assert parse_allowed_origins(
         "https://portfolio.example, https://portfolio.example"
     ) == ("https://portfolio.example",)
+
+
+def test_smtp_port_is_validated() -> None:
+    assert parse_smtp_port("465") == 465
+    with pytest.raises(ValueError):
+        parse_smtp_port("70000")
+    with pytest.raises(ValueError):
+        parse_smtp_port("not-a-port")
 
 
 @pytest.mark.parametrize(

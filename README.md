@@ -1,14 +1,16 @@
 # Personal portfolio
 
 This project is a Next.js frontend and a FastAPI backend intended to run as
-separate Render web services. The frontend is currently a placeholder; it is
-not yet the finished portfolio.
+separate Render web services. The frontend follows the supplied Stitch design
+for the home, about, work/projects, case-study, and contact pages. It loads
+portfolio data from FastAPI and proxies contact/chat requests through Next.js.
 
 ## Project layout
 
 ```text
 frontend/
-  src/app/      Next.js placeholder
+  src/app/      Responsive portfolio pages
+  public/       Supplied portfolio design artwork
   package.json
 backend/
   app/          FastAPI application and portfolio content
@@ -18,9 +20,10 @@ docs/           Source requirements and MVP plan
 render.yaml     Render Blueprint
 ```
 
-See [the MVP plan](docs/MVP_PLAN.md) for the agreed visitor features, delivery
-steps, launch criteria, and required content. Resume, contact, and AI features
-are planned, not complete.
+See [the MVP plan](docs/MVP_PLAN.md) for delivery scope, launch criteria, and
+remaining inputs. Contact email delivery and the Groq assistant require backend
+provider configuration. A resume PDF and public social/repository URLs have not
+been supplied.
 
 ## Run the frontend locally
 
@@ -46,9 +49,10 @@ python -m venv .venv
 .\.venv\Scripts\uvicorn app.main:app --reload
 ```
 
-The health endpoint is `http://localhost:8000/api/health` and the interactive
-API documentation is at `http://localhost:8000/docs`. See the
-[backend README](backend/README.md) for all currently available endpoints.
+The health endpoint is `http://localhost:8000/api/health`, portfolio data is at
+`http://localhost:8000/api/v1/portfolio`, and interactive documentation is at
+`http://localhost:8000/docs`. See the [backend README](backend/README.md) for
+contact/chat configuration and endpoint details.
 
 ## Render deployment
 
@@ -58,6 +62,7 @@ from the repository. Set `ALLOWED_ORIGINS` to the exact frontend origin
 (for example `https://your-site.onrender.com`) when prompted. Do not include
 a trailing slash. Add a custom domain to the allowed origins when using one.
 
-The placeholder does not yet call the API. Review the
+Set `PORTFOLIO_API_URL` on the frontend to the backend origin. Set email and
+Groq secrets on the backend only. Review the
 [free-tier limitations](https://render.com/docs/free) before choosing a plan;
 the service filesystem is not persistent.

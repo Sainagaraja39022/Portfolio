@@ -1,0 +1,143 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ApiError } from "../../../components/api-error";
+import { SiteFooter } from "../../../components/site-footer";
+import { SiteHeader } from "../../../components/site-header";
+import { getPortfolio } from "../../../lib/api";
+
+export const dynamic = "force-dynamic";
+
+export default async function ProjectDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const result = await getPortfolio();
+  if (result.data === null) {
+    return <ApiError message={result.error} />;
+  }
+
+  const projects = result.data.projects;
+  const project = projects.find((item) => item.slug === slug);
+  if (!project) {
+    notFound();
+  }
+  const projectIndex = projects.indexOf(project);
+  const nextProject = projects[(projectIndex + 1) % projects.length] ?? project;
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="case-study section-shell">
+        <Link className="back-link" href="/work">
+          <span aria-hidden="true">←</span> Back to projects
+        </Link>
+        <div className="case-heading">
+          <div className="case-kicker">
+            <span className="tag tag-accent">{project.category}</span>
+            {project.period && <span className="mono">{project.period}</span>}
+          </div>
+          <h1>{project.title}</h1>
+          <p>{project.summary}</p>
+        </div>
+
+        {project.image && (
+          <figure className="case-image">
+            <Image
+              alt={`${project.title} illustrative project image`}
+              fill
+              priority
+              sizes="(max-width: 760px) 100vw, 90vw"
+              src={project.image}
+            />
+            {project.slug === "single-plane-hud" && (
+              <figcaption>
+                Generic illustrative schematic of projection layers. No
+                proprietary client visuals are shown.
+              </figcaption>
+            )}
+          </figure>
+        )}
+
+        <div className="case-layout">
+          <div className="case-content">
+            {project.problem && (
+              <section className="case-section">
+                <p className="eyebrow">01 · Problem</p>
+                <h2>{project.problem}</h2>
+              </section>
+            )}
+            {project.contributions.length > 0 && (
+              <section className="case-section">
+                <p className="eyebrow">02 · My contribution</p>
+                <h2>Feature integration, problem solving, and delivery.</h2>
+                <ul className="case-list">
+                  {project.contributions.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              </section>
+            )}
+            {project.approach && (
+              <section className="case-section">
+                <p className="eyebrow">03 · Approach</p>
+                <h2>Build for predictable behavior and quality.</h2>
+                <p>{project.approach}</p>
+              </section>
+            )}
+            {project.results && (
+              <section className="case-section">
+                <p className="eyebrow">04 · Result</p>
+                <h2>Measurable engineering outcomes.</h2>
+                <p>{project.results}</p>
+              </section>
+            )}
+          </div>
+          <aside className="case-sidebar">
+            <p className="eyebrow">Tech stack</p>
+            <div className="tag-row">
+              {project.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}
+            </div>
+            {project.metrics.length > 0 && (
+              <div className="case-metrics">
+                {project.metrics.map((metric) => <strong key={metric}>{metric}</strong>)}
+              </div>
+            )}
+            {project.repository_url && (
+              <a
+                className="text-link"
+                href={project.repository_url}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                GitHub repository ↗
+              </a>
+            )}
+            {project.demo_url && (
+              <a
+                className="text-link"
+                href={project.demo_url}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                Live demo ↗
+              </a>
+            )}
+          </aside>
+        </div>
+
+        <div className="next-project">
+          <p className="eyebrow">Next project</p>
+          <Link href={`/work/${nextProject.slug}`}>
+            <span>
+              <strong>{nextProject.title}</strong>
+              <small>{nextProject.summary}</small>
+            </span>
+            <span className="next-arrow" aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

@@ -4,34 +4,32 @@
 
 Give visitors a way to explore the portfolio, view or download a resume, send
 a message, and ask an AI assistant about approved portfolio content. The
-Next.js interface is deliberately a placeholder during the initial backend
-foundation work.
+Next.js interface follows the supplied five-page Stitch portfolio design and
+consumes the FastAPI portfolio endpoint. Contact and optional assistant
+interactions are wired to backend endpoints.
 
 ## Delivery order
 
-1. **Foundation:** Set up the Next.js and FastAPI applications, a public
-   versioned API, basic tests, and Render deployment configuration.
-2. **Portfolio and resume:** Confirm the content and social links, expose the
-   portfolio data, and provide a real PDF for in-browser viewing and download.
-   Build a responsive, accessible frontend to present them.
-3. **Contact:** Validate submissions on the backend, protect against spam and
-   abuse, store messages in persistent PostgreSQL, and notify the owner using
-   an email provider. Surface delivery failures rather than silently reporting
-   that a notification was sent.
-4. **AI assistant:** Use Groq from FastAPI only, with a configurable model and
-   approved portfolio content. Disclose that it is AI, limit input and usage,
-   avoid inventing answers or commitments, and direct visitors to contact
-   when it cannot answer or the service is unavailable.
-5. **Launch:** Connect the frontend and API on Render, configure explicit CORS
-   origins and secrets, and test the visitor flows, mobile accessibility,
+1. **Foundation:** Complete. The Next.js and FastAPI applications expose a
+   public portfolio API and run as separate Render services.
+2. **Portfolio:** The designed pages and supplied artwork are integrated.
+   Provide a real resume PDF and verified public social/repository URLs before
+   publishing resume and social links.
+3. **Contact:** The API validates inquiries and sends them by SMTP. Persistent
+   storage and production abuse/rate limiting remain to be configured.
+4. **AI assistant:** The contact page calls a backend Groq endpoint using
+   approved portfolio context. Configure the Groq key and review provider
+   settings before enabling it in production.
+5. **Launch:** Configure service URLs, SMTP/Groq credentials, and any direct
+   browser CORS origins, then verify visitor flows, mobile accessibility,
    error states, and deployment.
 
 ## MVP acceptance
 
 - Visitors can browse verified content and use configured social links.
 - A supplied resume can be previewed and downloaded.
-- A valid contact message is persisted and its notification outcome is clear;
-  invalid or abusive requests are rejected.
+- A valid contact message is emailed and its delivery outcome is clear;
+  invalid requests are rejected. Messages are not currently persisted.
 - The assistant answers from approved content and handles unknown answers and
   provider failures without inventing facts. Its API key is never sent to the
   browser.
@@ -62,8 +60,8 @@ for this first release. Until a CMS exists, content updates require a deploy.
 - The resume PDF and permission to publish its contents.
 - Email provider and destination address; Groq credentials and model selection.
 - Production domain and final frontend origin for CORS.
-- Privacy and retention choices for contact messages and any AI conversation
-  data. Do not retain chat logs by default.
+- Privacy and retention choices for contact messages. Do not retain chat logs
+  by default.
 
 The three PRDs are source material, not proof that proposed skills, employment
 details, metrics, links, or project examples are approved for publication.

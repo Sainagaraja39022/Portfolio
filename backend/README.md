@@ -1,9 +1,8 @@
-# Portfolio API foundation
+# Portfolio API
 
-This FastAPI service currently provides a health check and read-only public
-portfolio content. It does **not** implement resume hosting/downloads, contact
-submission or delivery, AI chat, GitHub integration, persistence, or admin
-features.
+FastAPI serves the portfolio content, sends contact messages through SMTP,
+and optionally answers portfolio questions through Groq. The Groq key and mail
+credentials are read only by the backend.
 
 ## Run locally
 
@@ -23,29 +22,43 @@ The interactive API documentation is available at `/docs`.
 | --- | --- | --- |
 | GET | `/api/health` | Service health |
 | GET | `/api/v1/profile` | Published profile fields |
+| GET | `/api/v1/portfolio` | Complete page content used by the frontend |
 | GET | `/api/v1/education` | Published education entries |
-| GET | `/api/v1/skills` | Published skills (currently empty) |
-| GET | `/api/v1/experience` | Published work experience (currently empty) |
-| GET | `/api/v1/projects` | Published projects (currently empty) |
+| GET | `/api/v1/skills` | Published skills |
+| GET | `/api/v1/experience` | Published work experience |
+| GET | `/api/v1/projects` | Published project case studies |
 | GET | `/api/v1/projects/{slug}` | A published project, or 404 |
-| GET | `/api/v1/achievements` | Published achievements (currently empty) |
+| GET | `/api/v1/achievements` | Published achievements |
+| POST | `/api/v1/contact` | Validate and email a contact inquiry |
+| POST | `/api/v1/chat` | Ask the optional Groq portfolio assistant |
 
-Profile and education values come from the supplied PRDs. The other content
-collections remain empty rather than presenting proposed examples, uncertain
-employment details, or illustrative achievements as fact. Add only content
-that has been verified before publishing it in `app/content.py`.
+Portfolio content is maintained in `app/content.py`. Project artwork is
+illustrative and does not contain proprietary client visuals. Repository URLs,
+demo URLs, and achievement verification links remain absent when none were
+provided.
+
+Contact requests are validated and sent by SMTP; they are not persisted.
+Configure `SMTP_HOST`, `SMTP_FROM_EMAIL`, and `CONTACT_TO_EMAIL`, plus optional
+`SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_PORT` (587 for STARTTLS or 465 for
+implicit TLS). Until delivery is configured, the endpoint returns HTTP 503
+instead of reporting a false success.
+
+The assistant requires `GROQ_API_KEY`; `GROQ_MODEL` defaults to
+`openai/gpt-oss-20b`. Without the key, `/api/v1/chat` returns HTTP 503.
+Conversation history is not retained or sent; each request contains only the
+current question and approved portfolio context.
 
 ## CORS and deployment
 
 `ALLOWED_ORIGINS` is a comma-separated allowlist of exact `http` or `https`
-origins, with no paths. It defaults to empty (no cross-origin browser access);
-wildcards and malformed origins are rejected. Set it to the deployed frontend
-origin in the backend environment, for example `https://portfolio.example`.
+origins, with no paths. It defaults to empty; wildcards and malformed origins
+are rejected. Direct browser clients require the frontend origin here. The
+Next.js frontend proxies same-origin `/api/v1/*` requests to this service.
 
 For Render, use `pip install -r requirements.txt` as the build command and
-`uvicorn app.main:app --host 0.0.0.0 --port $PORT` as the start command. Set
-`ALLOWED_ORIGINS` in the Render service environment after the frontend domain
-is known.
+`uvicorn app.main:app --host 0.0.0.0 --port $PORT` as the start command. Add
+the email and Groq environment variables only after configuring those
+providers.
 
 ## Tests
 

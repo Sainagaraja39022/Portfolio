@@ -3,14 +3,17 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sai Naga Raja Agraharapu | Portfolio",
-  description: "Personal portfolio — coming soon.",
+  title: "Sai Naga Raja | Software Developer",
+  description:
+    "Software developer in Hyderabad building production automotive software and Java backend projects.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <div id="top">{children}</div>
+      </body>
     </html>
   );
 }
