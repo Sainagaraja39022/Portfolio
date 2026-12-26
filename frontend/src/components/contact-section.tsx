@@ -30,9 +30,9 @@ export function ContactSection({ embedded = false }: { embedded?: boolean }) {
               <a href="/Sai_Naga_Raja_SDE.pdf" rel="noopener noreferrer" target="_blank">View Resume ↗</a>
             </nav>
             <ContactBadge />
-            <DecorativeIllustration className="contact-engineering-art" variant="terminal" />
           </div>
         </div>
+        <DecorativeIllustration className="contact-code-art" variant="code" />
         <Image
           alt="Illustration of Sai Naga Raja with a waving robot"
           className="contact-portrait"

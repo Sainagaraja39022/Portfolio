@@ -50,7 +50,8 @@ chat. The same variables must be configured on the backend host for deployment.
 | POST | `/api/v1/chat` | Ask the optional Groq portfolio assistant |
 
 Portfolio content is maintained in `app/content.py`. Project artwork is
-illustrative where labeled and does not contain proprietary client visuals. Repository URLs,
+illustrative where labeled; the GM vehicle images are owner-supplied references
+for context, not verified depictions of the specific project. Repository URLs,
 demo URLs, and achievement verification links remain absent when none were
 provided.
 

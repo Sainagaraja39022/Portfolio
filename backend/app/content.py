@@ -160,7 +160,7 @@ PROJECTS = [
         results=(
             "Contributed to 2–5 seconds faster boot-up across most builds, with larger gains on selected clusters, and an 8–10% code coverage improvement."
         ),
-        image="/images/instrument-cluster.svg",
+        image="/images/gm-cabin-reference.webp",
     ),
     Project(
         slug="trip-splitter",

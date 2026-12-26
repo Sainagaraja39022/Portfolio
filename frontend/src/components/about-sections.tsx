@@ -30,17 +30,14 @@ export function AboutSections({
               From engineering fundamentals to <span>reliable software.</span>
             </Heading>
           </div>
-          <div className="about-portrait-row">
-            <div className="about-visual">
-              <Image
-                alt="Sai Naga Raja working at a desk"
-                className="cover-image"
-                fill
-                sizes="(max-width: 760px) 100vw, 430px"
-                src="/images/about-desk-portrait.png"
-              />
-            </div>
-            <DecorativeIllustration className="about-code-art" variant="code" />
+          <div className="about-visual">
+            <Image
+              alt="Sai Naga Raja working at a desk"
+              className="cover-image"
+              fill
+              sizes="(max-width: 760px) 100vw, 430px"
+              src="/images/about-desk-portrait.png"
+            />
           </div>
         </div>
         <div className="about-details">

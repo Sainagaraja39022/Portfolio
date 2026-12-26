@@ -12,7 +12,7 @@ export function DecorativeIllustration({
   variant,
   className,
 }: {
-  variant: "code" | "orbit" | "circuit" | "arrow" | "terminal";
+  variant: "code" | "orbit" | "circuit" | "arrow";
   className: string;
 }) {
   const reduced = useReducedMotionPreference();
@@ -29,7 +29,7 @@ export function DecorativeIllustration({
       strokeWidth="1.5"
       transition={{ duration: 1.2, ease: "easeOut" }}
       variants={strokes}
-      viewBox={variant === "code" ? "0 0 200 160" : "0 0 160 120"}
+      viewBox={variant === "code" ? "0 0 165 160" : "0 0 160 120"}
       viewport={{ once: true, amount: 0.3 }}
       whileInView="visible"
     >
@@ -71,13 +71,6 @@ export function DecorativeIllustration({
       )}
       {variant === "arrow" && (
         <motion.path variants={strokes} d="M16 25c15 2 22 17 42 17 22 0 30-16 51-12 17 3 24 17 22 40m-11-8 11 10 9-13M26 66v10m-5-5h10" />
-      )}
-      {variant === "terminal" && (
-        <>
-          <motion.path variants={strokes} d="m15 46 12 10-12 10m22 0h24M75 56h18l12-16h28m-28 16 12 16h16M137 28v10m-5-5h10" />
-          <motion.circle variants={strokes} cx="137" cy="40" r="4" />
-          <motion.circle variants={strokes} cx="137" cy="72" r="4" />
-        </>
       )}
     </motion.svg>
   );

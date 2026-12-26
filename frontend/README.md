@@ -8,11 +8,11 @@ form and assistant send requests through a same-origin Next.js rewrite to the
 backend, so provider credentials stay server-side.
 
 The homepage navigation remains available while scrolling. About text reveals
-in reading order, project cards and their images respond to scroll, and the two
+in reading order with a yellow highlight on the active word, project cards and their images respond to scroll, and the two
 opposite-moving skills ribbons can be paused. These effects respect reduced-motion preferences.
 Decorative SVG illustrations draw in as they enter view and simplify or stop
 moving when reduced motion is enabled. The contact badge links to the message form.
-The contact section includes the form, profile links, and optional assistant alongside the form on desktop.
+The contact section includes a code illustration, the form, profile links, and optional assistant alongside the form on desktop.
 
 The homepage hero uses `public/images/hero-portrait-hoodie.webp`. The supplied
 logo is `public/images/snr-logo.png`. The supplied
@@ -21,8 +21,9 @@ contact illustration is `public/images/contact-robot.png`. The supplied
 resume is published at `public/Sai_Naga_Raja_SDE.pdf`, and its contact details
 are shown in the contact section. Replace that PDF when updating the resume.
 Project visuals identified as conceptual are illustrations, not screenshots
-or verified architecture diagrams. The IPC image is a generic illustration,
-not a GM display. Trip Splitter uses a screenshot of the public app with sample
+or verified architecture diagrams. The IPC case study uses owner-supplied vehicle
+reference images for context, not verified depictions of the specific project.
+Trip Splitter uses a screenshot of the public app with sample
 rupee amounts; the portfolio project image is a screenshot of this site. The
 Top Contributor certificate was supplied by the owner.
 

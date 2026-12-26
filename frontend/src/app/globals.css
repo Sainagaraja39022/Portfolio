@@ -1165,6 +1165,52 @@ h2 span,
   font-size: 9px;
 }
 
+.case-image.case-image-vehicle {
+  height: auto;
+  min-height: 0;
+}
+
+.case-image-vehicle img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.case-image-vehicle figcaption {
+  position: static;
+}
+
+.case-reference-gallery {
+  margin: 48px 0;
+}
+
+.case-reference-gallery h2 {
+  margin: 0 0 8px;
+  font-size: clamp(20px, 2.6vw, 28px);
+}
+
+.case-reference-gallery p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.case-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+}
+
+.case-reference-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #100e0c;
+}
+
 .case-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) minmax(220px, 0.8fr);
@@ -1290,6 +1336,7 @@ h2 span,
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
+  grid-template-areas: "copy portrait" "code code";
   align-items: center;
   gap: clamp(24px, 3vw, 45px);
   padding: clamp(24px, 3vw, 42px) 0;
@@ -1297,11 +1344,23 @@ h2 span,
   background: radial-gradient(ellipse at 70% 50%, rgba(181, 73, 21, 0.18), transparent 56%);
 }
 
+.contact-hero-copy {
+  grid-area: copy;
+}
+
+.decorative-illustration.contact-code-art {
+  grid-area: code;
+  width: min(200px, 60%);
+  justify-self: center;
+  opacity: 0.9;
+}
+
 .contact-status {
   margin-bottom: 20px;
 }
 
 .contact-portrait {
+  grid-area: portrait;
   width: 100%;
   height: auto;
   border: 1px solid var(--border);
@@ -1856,6 +1915,7 @@ h2 span,
 
   .contact-hero {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "code" "portrait";
   }
 
   .contact-portrait {
@@ -2076,10 +2136,15 @@ h2 span,
   display: inline-block;
 }
 
+.scrub-word-highlight,
 .scrub-word-light {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+.scrub-word-highlight {
+  color: #ffd05a;
 }
 
 .scrub-word-light {
@@ -2407,22 +2472,9 @@ html {
   pointer-events: none;
 }
 
-.about-portrait-row {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 12px;
-}
-
-.about-visual {
-  flex: 0 1 430px;
-}
-
-.about-code-art,
 .learning-orbit-art,
 .work-circuit-art,
-.project-arrow-art,
-.contact-engineering-art {
+.project-arrow-art {
   display: none;
 }
 
@@ -2468,9 +2520,19 @@ html {
 }
 
 @media (min-width: 1101px) {
-  .about-code-art {
-    display: block;
-    width: min(150px, 30%);
+  .contact-hero {
+    grid-template-columns: minmax(0, 1fr) clamp(190px, 17vw, 260px) minmax(0, 1fr);
+    grid-template-areas: "copy code portrait";
+    gap: clamp(18px, 2vw, 30px);
+  }
+
+  .decorative-illustration.contact-code-art {
+    width: 100%;
+  }
+
+  .contact-portrait {
+    width: min(100%, 360px);
+    justify-self: end;
   }
 
   .interests-card {
@@ -2498,11 +2560,6 @@ html {
   }
 
   .project-arrow-art {
-    display: block;
-    width: 110px;
-  }
-
-  .contact-engineering-art {
     display: block;
     width: 110px;
   }
@@ -2534,6 +2591,10 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .scrub-word-highlight {
+    opacity: 0 !important;
+  }
+
   .scrub-word-light {
     opacity: 1 !important;
   }

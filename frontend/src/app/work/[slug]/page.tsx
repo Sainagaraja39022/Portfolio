@@ -5,7 +5,7 @@ import { ApiError } from "../../../components/api-error";
 import { SiteFooter } from "../../../components/site-footer";
 import { SiteHeader } from "../../../components/site-header";
 import { getPortfolio } from "../../../lib/api";
-import { isConceptualProjectImage, isFullFrameProjectImage, isProjectScreenshot } from "../../../lib/project-images";
+import { isConceptualProjectImage, isFullFrameProjectImage, isProjectScreenshot, isVehicleReferenceImage, vehicleReferenceGallery } from "../../../lib/project-images";
 
 export const dynamic = "force-dynamic";
 
@@ -48,20 +48,34 @@ export default async function ProjectDetailPage({
         </div>
 
         {project.image && (
-          <figure className="case-image">
-            <Image
-              alt={`${project.title} ${isConceptualProjectImage(project.image) ? "conceptual illustration" : "project image"}`}
-              className={isFullFrameProjectImage(project.image) ? "project-full-image" : isProjectScreenshot(project.image) ? "project-screenshot" : undefined}
-              fill
-              priority
-              sizes="(max-width: 760px) 100vw, 90vw"
-              src={project.image}
-            />
+          <figure className={`case-image${isVehicleReferenceImage(project.image) ? " case-image-vehicle" : ""}`}>
+            {isVehicleReferenceImage(project.image) ? (
+              <Image
+                alt="Cadillac Escalade IQ cabin with wide dashboard displays, shown for context"
+                width={1536}
+                height={768}
+                priority
+                sizes="(max-width: 760px) 100vw, 90vw"
+                src={project.image}
+              />
+            ) : (
+              <Image
+                alt={`${project.title} ${isConceptualProjectImage(project.image) ? "conceptual illustration" : "project image"}`}
+                className={isFullFrameProjectImage(project.image) ? "project-full-image" : isProjectScreenshot(project.image) ? "project-screenshot" : undefined}
+                fill
+                priority
+                sizes="(max-width: 760px) 100vw, 90vw"
+                src={project.image}
+              />
+            )}
             {isConceptualProjectImage(project.image) && (
               <figcaption>
                 Conceptual illustration, not a product screenshot or verified
                 architecture diagram.
               </figcaption>
+            )}
+            {isVehicleReferenceImage(project.image) && (
+              <figcaption>Vehicle reference image for context, not a verified depiction of this project.</figcaption>
             )}
           </figure>
         )}
@@ -128,6 +142,25 @@ export default async function ProjectDetailPage({
             )}
           </aside>
         </div>
+
+        {isVehicleReferenceImage(project.image) && (
+          <section className="case-reference-gallery" aria-labelledby="vehicle-references">
+            <h2 id="vehicle-references">Vehicle image references</h2>
+            <p>These images provide visual context and do not verify specific project contributions.</p>
+            <div className="case-reference-grid">
+              {vehicleReferenceGallery.map((image) => (
+                <Image
+                  key={image.src}
+                  src={image.src}
+                  alt={image.alt}
+                  width={image.width}
+                  height={image.height}
+                  sizes="(max-width: 760px) 100vw, 33vw"
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="next-project">
           <p className="eyebrow">Next project</p>

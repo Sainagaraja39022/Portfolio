@@ -38,6 +38,7 @@ def test_portfolio_endpoint_serves_all_design_content(client: TestClient) -> Non
         "aws-cloud-project",
     ]
     assert portfolio["projects"][0]["metrics"] == []
+    assert portfolio["projects"][0]["image"] == "/images/gm-cabin-reference.webp"
 
 
 def test_profile_and_education_endpoints_serve_portfolio_content(

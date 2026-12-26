@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import type { Project } from "../lib/api";
-import { isConceptualProjectImage, isFullFrameProjectImage, isProjectScreenshot } from "../lib/project-images";
+import { isConceptualProjectImage, isFullFrameProjectImage, isProjectScreenshot, isVehicleReferenceImage } from "../lib/project-images";
 import { useReducedMotionPreference } from "./use-reduced-motion";
 
 export function ProjectCard({
@@ -44,7 +44,7 @@ export function ProjectCard({
           >
             <Image
               src={project.image}
-              alt={`${project.title} ${isConceptualProjectImage(project.image) ? "conceptual illustration" : "project visual"}`}
+              alt={isVehicleReferenceImage(project.image) ? "Cadillac Escalade IQ cabin with wide dashboard displays, shown for context" : `${project.title} ${isConceptualProjectImage(project.image) ? "conceptual illustration" : "project visual"}`}
               className={isFullFrameProjectImage(project.image) ? "project-full-image" : isProjectScreenshot(project.image) ? "project-screenshot" : undefined}
               fill
               sizes="(max-width: 760px) 100vw, 50vw"
@@ -54,6 +54,7 @@ export function ProjectCard({
           <span className="image-placeholder">{project.title}</span>
         )}
         {isConceptualProjectImage(project.image) && <span className="project-image-label">Conceptual illustration</span>}
+        {isVehicleReferenceImage(project.image) && <span className="project-image-label">Vehicle reference image</span>}
       </Link>
       <div className="project-card-body">
         <div className="project-meta">
