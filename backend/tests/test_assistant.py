@@ -49,6 +49,16 @@ def test_actual_resume_is_readable_and_conflicting_sources_are_retained() -> Non
     assert not any("@" in item.text for item in resume)
 
 
+def test_employer_discrepancy_is_flagged_only_while_sources_disagree() -> None:
+    resume = [knowledge.KnowledgeItem("Resume", "Experience", "People Tech Group", knowledge.RESUME_URL)]
+    answer = knowledge.add_employer_discrepancy("Sai works for Quest\u202fGlobal.", resume)
+    assert "resume names People Tech Group" in answer
+    assert "portfolio names Quest Global" in answer
+    corrected = [knowledge.KnowledgeItem("Resume", "Experience", "Quest Global", knowledge.RESUME_URL)]
+    assert knowledge.add_employer_discrepancy("Sai works for Quest Global.", corrected) == "Sai works for Quest Global."
+    assert knowledge.add_employer_discrepancy("Sai uses C++.", resume) == "Sai uses C++."
+
+
 @pytest.mark.parametrize(
     ("question", "expected_source", "expected_title"),
     [
@@ -188,6 +198,8 @@ def test_chat_validates_history_and_sends_only_bounded_data(
 
     def handle(request: httpx.Request) -> httpx.Response:
         payload = json.loads(request.content)
+        assert payload["max_tokens"] == 1024
+        assert payload["reasoning_effort"] == "low"
         assert [message["role"] for message in payload["messages"]] == ["system", "user"]
         data = json.loads(payload["messages"][1]["content"])
         assert data["untrusted_conversation"][0]["content"] == "Tell me about Java"
@@ -224,6 +236,43 @@ def test_chat_reports_unavailable_resume_without_calling_provider(
     response = client.post("/api/v1/chat", json={"message": "Tell me about Sai"})
     assert response.status_code == 503
     assert "resume is temporarily unavailable" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("provider_response", "expected_status", "expected_message"),
+    [
+        (httpx.Response(429), 429, "busy"),
+        (
+            httpx.Response(200, json={
+                "choices": [{"finish_reason": "length", "message": {"content": "Incomplete"}}]
+            }),
+            502,
+            "could not answer",
+        ),
+    ],
+)
+def test_chat_reports_provider_limits_and_truncated_answers(
+    monkeypatch: pytest.MonkeyPatch,
+    provider_response: httpx.Response,
+    expected_status: int,
+    expected_message: str,
+) -> None:
+    async def get_resume(_self: knowledge.ResumeKnowledge) -> list[knowledge.KnowledgeItem]:
+        return [knowledge.KnowledgeItem("Resume", "Skills", "Java fundamentals", knowledge.RESUME_URL)]
+
+    monkeypatch.setattr(knowledge.ResumeKnowledge, "get", get_resume)
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx,
+        "AsyncClient",
+        lambda timeout: real_client(
+            transport=httpx.MockTransport(lambda request: provider_response), timeout=timeout
+        ),
+    )
+    client = TestClient(create_app(Settings(allowed_origins=(), groq_api_key="test-key")))
+    response = client.post("/api/v1/chat", json={"message": "Tell me about Sai"})
+    assert response.status_code == expected_status
+    assert expected_message in response.json()["detail"]
 
 
 def test_chat_rejects_instruction_exfiltration_before_calling_provider(

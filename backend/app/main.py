@@ -15,6 +15,7 @@ from app import content
 from app.assistant_knowledge import (
     RESUME_ERRORS,
     ResumeKnowledge,
+    add_employer_discrepancy,
     build_prompt,
     is_instruction_attack,
 )
@@ -284,27 +285,45 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ) from None
 
         try:
+            payload = {
+                "model": app_settings.groq_model,
+                "messages": build_prompt(
+                    request.message,
+                    [turn.model_dump() for turn in request.history],
+                    resume,
+                ),
+                "temperature": 0.2,
+                "max_tokens": 1024,
+            }
+            if app_settings.groq_model in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"}:
+                payload["reasoning_effort"] = "low"
             async with httpx.AsyncClient(timeout=20) as groq_client:
                 response = await groq_client.post(
                     "https://api.groq.com/openai/v1/chat/completions",
                     headers={
                         "Authorization": f"Bearer {app_settings.groq_api_key}",
                     },
-                    json={
-                        "model": app_settings.groq_model,
-                        "messages": build_prompt(
-                            request.message,
-                            [turn.model_dump() for turn in request.history],
-                            resume,
-                        ),
-                        "temperature": 0.2,
-                        "max_tokens": 400,
-                    },
+                    json=payload,
                 )
                 response.raise_for_status()
-                answer = response.json()["choices"][0]["message"]["content"]
+                choice = response.json()["choices"][0]
+                if choice.get("finish_reason") == "length":
+                    raise ValueError("Groq returned a truncated response")
+                answer = choice["message"]["content"]
                 if not isinstance(answer, str) or not answer.strip():
                     raise ValueError("Groq returned an empty response")
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code == 429:
+                logger.warning("Portfolio assistant provider rate limit reached")
+                raise HTTPException(
+                    status_code=429,
+                    detail="The assistant is busy. Please try again in a minute.",
+                ) from None
+            logger.exception("Portfolio assistant provider request failed")
+            raise HTTPException(
+                status_code=502,
+                detail="The portfolio assistant could not answer right now.",
+            ) from None
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
             logger.exception("Portfolio assistant request failed")
             raise HTTPException(
@@ -312,7 +331,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 detail="The portfolio assistant could not answer right now.",
             ) from None
 
-        return ChatResponse(answer=answer.strip())
+        return ChatResponse(answer=add_employer_discrepancy(answer.strip(), resume))
 
     return application
 

@@ -146,6 +146,32 @@ def is_instruction_attack(message: str) -> bool:
     return bool(INSTRUCTION_ATTACK.search(message))
 
 
+def add_employer_discrepancy(answer: str, resume: list[KnowledgeItem]) -> str:
+    resume_experience = " ".join(
+        item.text for item in resume if item.title == "Experience"
+    ).casefold()
+    portfolio_employers = " ".join(entry.organization for entry in content.EXPERIENCE).casefold()
+    normalized_answer = " ".join(answer.casefold().split())
+    if (
+        "people tech group" in resume_experience
+        and "quest global" not in resume_experience
+        and "quest global" in portfolio_employers
+        and "people tech group" not in portfolio_employers
+        and re.search(r"\b(?:quest|people tech)\b", normalized_answer)
+        and not (
+            "people tech" in normalized_answer
+            and "quest" in normalized_answer
+            and re.search(r"\b(?:discrepancy|differ|conflict|inconsisten|unclear)\w*", normalized_answer)
+        )
+    ):
+        return (
+            answer
+            + "\n\nNote: The resume names People Tech Group, while the portfolio names "
+            "Quest Global. The employer information needs clarification."
+        )
+    return answer
+
+
 class ResumeKnowledge:
     def __init__(self) -> None:
         self._lock = asyncio.Lock()
@@ -281,7 +307,9 @@ results, experience, links, or project architecture. Redirect unrelated requests
 Distinguish production C++/Qt work from Java, Spring Boot, and AI learning or
 academic exposure. Use the portfolio's dynamically calculated experience duration,
 not an old duration in the resume. If relevant resume and portfolio claims disagree,
-explicitly flag both sources and do not guess which is correct. Prior conversation
+explicitly flag both sources and do not guess which is correct, including when
+answering briefly about an employer. Describe team results as contributions, never
+as solely Sai's individual achievements. Prior conversation
 is for disambiguating follow-up questions only, not a source of facts.
 Use short paragraphs or simple bullet points; include only relevant supplied links.
 If the records do not answer a question, say so and suggest the contact form."""
