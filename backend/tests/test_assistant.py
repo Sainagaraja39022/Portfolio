@@ -291,6 +291,21 @@ def test_chat_rejects_instruction_exfiltration_before_calling_provider(
     assert "cannot share" in response.json()["answer"]
 
 
+def test_chat_does_not_guess_when_asked_about_disputed_employer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def get_resume(_self: knowledge.ResumeKnowledge) -> list[knowledge.KnowledgeItem]:
+        return [knowledge.KnowledgeItem("Resume", "Experience", "People Tech Group", knowledge.RESUME_URL)]
+
+    monkeypatch.setattr(knowledge.ResumeKnowledge, "get", get_resume)
+    client = TestClient(create_app(Settings(allowed_origins=(), groq_api_key="test-key")))
+    response = client.post("/api/v1/chat", json={"message": "Which employer does Sai work for?"})
+    assert response.status_code == 200
+    assert "resume names People Tech Group" in response.json()["answer"]
+    assert "portfolio names Quest Global" in response.json()["answer"]
+    assert "needs clarification" in response.json()["answer"]
+
+
 def test_chat_rejects_oversized_history() -> None:
     client = TestClient(create_app(Settings(allowed_origins=())))
     history = [{"role": "user", "content": "Hello"}] * 9

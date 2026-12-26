@@ -1,4 +1,5 @@
 import logging
+import re
 import smtplib
 import ssl
 import time
@@ -17,6 +18,7 @@ from app.assistant_knowledge import (
     ResumeKnowledge,
     add_employer_discrepancy,
     build_prompt,
+    employer_discrepancy,
     is_instruction_attack,
 )
 from app.config import Settings
@@ -283,6 +285,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 status_code=503,
                 detail="The resume is temporarily unavailable. Please try again later.",
             ) from None
+
+        if re.search(
+            r"(?i)\b(?:employer|employs?|work(?:s|ing)? for|where.{0,30}work|which company)\b",
+            request.message,
+        ):
+            discrepancy = employer_discrepancy(resume)
+            if discrepancy:
+                return ChatResponse(answer=discrepancy)
 
         try:
             payload = {
