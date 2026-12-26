@@ -19,11 +19,11 @@ export function ProjectCard({
 }) {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotionPreference();
-  const { scrollYProgress: revealProgress } = useScroll({ target: ref, offset: ["start end", "start 55%"] });
+  const { scrollYProgress: revealProgress } = useScroll({ target: ref, offset: ["start end", "start 80%"] });
   const { scrollYProgress: imageProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const x = useTransform(revealProgress, [0, 1], [index % 2 === 0 ? "-3%" : "3%", "0%"]);
   const y = useTransform(revealProgress, [0, 1], [18, 0]);
-  const opacity = useTransform(revealProgress, [0, 1], [0.72, 1]);
+  const opacity = useTransform(revealProgress, [0, 1], [0.94, 1]);
   const imageY = useTransform(imageProgress, [0, 1], ["-3%", "3%"]);
 
   return (
@@ -63,6 +63,11 @@ export function ProjectCard({
         <Link className="text-link" href={`/work/${project.slug}`}>
           Read case study <span aria-hidden="true">↗</span>
         </Link>
+        {project.repository_url && (
+          <a className="text-link project-repository" href={project.repository_url} rel="noopener noreferrer" target="_blank">
+            GitHub repository <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </div>
     </motion.article>
   );

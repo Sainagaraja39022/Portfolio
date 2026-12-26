@@ -1,9 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
 
 const stats = [
-  { value: "2+", label: "Years of experience" },
+  { value: "2.5", label: "Years of software development" },
   { value: "40+", label: "Vehicle variants supported" },
-  { value: "95%+", label: "Unit test coverage" },
+  { value: "8–10%", label: "Coverage improvement contribution" },
 ];
 
 export function ProfessionalStats() {
@@ -20,7 +20,7 @@ export function ProfessionalStats() {
         ))}
       </div>
       <div className="cinematic-stats-footer">
-        <span><i aria-hidden="true" /> Open to new opportunities</span>
+        <span><i aria-hidden="true" /> Open to Java Backend and Software Developer opportunities</span>
         <a aria-label="Get in touch" href="#contact">
           <ArrowUpRight aria-hidden="true" size={16} />
         </a>

@@ -15,11 +15,11 @@ export function ContactSection({ embedded = false }: { embedded?: boolean }) {
           </div>
           <p className="eyebrow">Contact</p>
           <Heading>
-            Let&apos;s work <span>together.</span>
+            Let&apos;s build <span>reliable software together.</span>
           </Heading>
           <p className="contact-lede">
-            Hiring for a Java Backend or Software Developer role? Share role
-            details or interview timelines below.
+            I&apos;m open to Java backend and software development roles. If my
+            experience aligns with your team, I&apos;d be happy to connect.
           </p>
           <nav aria-label="Contact and profile links" className="contact-links">
             <a href="mailto:sainagaraja03@gmail.com">Email ↗</a>
@@ -41,8 +41,7 @@ export function ContactSection({ embedded = false }: { embedded?: boolean }) {
         <div className="contact-form-wrap" id="contact-form">
           <h2>Send a message</h2>
           <p>
-            The contact API sends your message by email. Delivery status is
-            shown after submission.
+            Share a little about your opportunity or idea.
           </p>
           <ContactForm />
         </div>

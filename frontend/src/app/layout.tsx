@@ -4,9 +4,9 @@ import { BackToTop } from "../components/hero/BackToTop";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sai Naga Raja Agraharapu | Software Developer",
+  title: "Sai Naga Raja | Software Developer | Java Backend & C++",
   description:
-    "Software developer in Hyderabad building production automotive software and Java backend projects.",
+    "Software developer with 2.5 years of production C++ experience, developing Core Java, DSA and backend engineering skills. Explore my projects and experience.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -16,9 +16,8 @@ export function AboutSections({
   content: AboutContent;
   embedded?: boolean;
 }) {
-  const { profile, principles, education, achievements, interests } = content;
+  const { profile, principles, interests } = content;
   const Heading = embedded ? "h2" : "h1";
-  const story = "Starting with a Diploma in Mechanical Engineering taught me how physical systems fail and why tolerances matter. Moving into Computer Science at KL University and shipping production automotive UI across 40+ vehicle models sharpened my debugging discipline. Today, I'm channeling that systems mindset into Java, Spring Boot, and backend engineering through structured DSA and architecture practice.";
 
   return (
     <>
@@ -27,7 +26,7 @@ export function AboutSections({
           <div className="about-headline">
             <p className="eyebrow">About me</p>
             <Heading>
-              From mechanical precision to <span>backend systems.</span>
+              From engineering fundamentals to <span>reliable software.</span>
             </Heading>
           </div>
           <div className="about-visual">
@@ -41,10 +40,10 @@ export function AboutSections({
           </div>
         </div>
         <div className="about-details">
-          <WordScrub paragraphs={[profile.summary, story]} />
+          <WordScrub paragraphs={[profile.summary]} />
           <aside className="interests-card">
-            <p className="eyebrow">Outside the IDE</p>
-            <h2>Personal interests</h2>
+            <p className="eyebrow">Building on the foundation</p>
+            <h2>Currently learning</h2>
             <ol>
               {interests.map((interest) => <li key={interest}>{interest}</li>)}
             </ol>
@@ -68,6 +67,18 @@ export function AboutSections({
         </ScrollReveal>
       </section>
 
+      {!embedded && <EducationSections content={content} />}
+    </>
+  );
+}
+
+export function EducationSections({
+  content: { education, achievements },
+}: {
+  content: Pick<Portfolio, "education" | "achievements">;
+}) {
+  return (
+    <>
       <section className="education-section section-shell">
         <div className="section-heading">
           <div>
@@ -85,7 +96,7 @@ export function AboutSections({
               {item.institution && <p>{item.institution}</p>}
               {item.details && <p>{item.details}</p>}
               <div className="education-meta">
-                <strong>{item.grade ?? (item.completion_year ? String(item.completion_year) : "Learning journey")}</strong>
+                <strong>{item.grade ?? "Currently learning"}</strong>
                 {item.completion_year && <span>{item.completion_year}</span>}
               </div>
             </article>
@@ -94,7 +105,7 @@ export function AboutSections({
       </section>
 
       <section className="achievements-section section-shell">
-        <p className="eyebrow">Verified achievements</p>
+        <p className="eyebrow">Achievements &amp; publication</p>
         <h2>Recognitions &amp; milestones</h2>
         <ScrollReveal className="achievement-list">
           {achievements.map((achievement, index) => (

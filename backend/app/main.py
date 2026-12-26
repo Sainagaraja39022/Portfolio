@@ -88,12 +88,25 @@ def _chat_context() -> str:
         f"- {entry.role} at {entry.organization} ({entry.period}): {entry.summary}"
         for entry in content.EXPERIENCE
     )
+    education = "\n".join(
+        f"- {entry.degree}, {entry.institution}: {entry.details or ''} "
+        f"{entry.grade or ''}"
+        for entry in content.EDUCATION
+    )
+    skills = "\n".join(
+        f"- {skill.name} ({skill.category})" for skill in content.SKILLS
+    )
+    achievements = "\n".join(
+        f"- {entry.title}: {entry.description}" for entry in content.ACHIEVEMENTS
+    )
     return (
         f"Name: {content.PROFILE.name}\n"
         f"Headline: {content.PROFILE.headline}\n"
         f"Location: {content.PROFILE.location}\n"
         f"Summary: {content.PROFILE.summary}\n"
         f"Experience:\n{roles}\nProjects:\n{projects}\n"
+        f"Education:\n{education}\nSkills:\n{skills}\n"
+        f"Achievements:\n{achievements}\n"
         "Answer only from this portfolio information. If the information does "
         "not answer a question, say so and suggest contacting Sai. Do not "
         "invent contact details, availability commitments, or credentials."

@@ -32,10 +32,7 @@ def test_portfolio_endpoint_serves_all_design_content(client: TestClient) -> Non
         "banking-management-system",
         "aws-cloud-project",
     ]
-    assert portfolio["projects"][0]["metrics"] == [
-        "40+ vehicle models",
-        "8–10% test coverage improvement",
-    ]
+    assert portfolio["projects"][0]["metrics"] == []
 
 
 def test_profile_and_education_endpoints_serve_portfolio_content(
@@ -46,7 +43,7 @@ def test_profile_and_education_endpoints_serve_portfolio_content(
 
     assert profile.status_code == 200
     assert profile.json()["name"] == "Sai Naga Raja"
-    assert profile.json()["headline"] == "Software Developer | Java & Backend Engineering"
+    assert profile.json()["headline"] == "Software Developer | Java Backend & C++"
     assert education.status_code == 200
     assert education.json()[0]["institution"] == "KL University"
     assert education.json()[0]["grade"] == "9.04 CGPA"
@@ -64,8 +61,22 @@ def test_portfolio_uses_resume_project_stacks_and_distinct_role_details(
         "AWS", "S3", "Lambda", "DynamoDB", "API Gateway"
     ]
     associate = portfolio["experience"][0]
-    assert len(associate["responsibilities"]) == 2
+    assert len(associate["responsibilities"]) == 3
     assert len(portfolio["experience"]) == 2
+    assert projects["trip-splitter"]["tags"] == ["HTML", "CSS", "JavaScript"]
+    assert projects["trip-splitter"]["repository_url"] == (
+        "https://github.com/Sainagaraja39022/Trip-Splitter"
+    )
+    assert "40+" not in " ".join(projects["single-plane-hud"]["contributions"])
+
+
+def test_learning_and_publication_are_in_assistant_context() -> None:
+    from app.main import _chat_context
+
+    context = _chat_context()
+    assert "Scaler Academy" in context
+    assert "AI agents (AI learning)" in context
+    assert "Data Security Analysis in Cloud Computing Environment" in context
 
 
 @pytest.mark.parametrize(

@@ -20,9 +20,9 @@ export function ContactForm() {
     const payload = {
       name: String(form.get("name") ?? ""),
       email: String(form.get("email") ?? ""),
-      subject: String(form.get("subject") ?? ""),
+      subject: String(form.get("subject") ?? "").trim() || "Portfolio inquiry",
       message: String(form.get("message") ?? ""),
-      inquiry_type: String(form.get("inquiry_type") ?? "General"),
+      inquiry_type: "General",
       website: String(form.get("website") ?? ""),
     };
 
@@ -85,21 +85,12 @@ export function ContactForm() {
         </label>
       </div>
       <label>
-        <span>Inquiry type</span>
-        <select defaultValue="Hiring" name="inquiry_type">
-          <option>Hiring</option>
-          <option>Collaboration</option>
-          <option>General</option>
-        </select>
-      </label>
-      <label>
-        <span>Subject</span>
+        <span>Subject or role (optional)</span>
         <input
           maxLength={160}
           minLength={3}
           name="subject"
           placeholder="Java Backend Developer Opportunity"
-          required
         />
       </label>
       <label>
@@ -128,8 +119,7 @@ export function ContactForm() {
         {sending ? "Sending..." : "Send message"}
       </button>
       <p className="form-note">
-        Your message is sent by email. The form reports an error if delivery is
-        not configured or fails.
+        I&apos;ll be in touch if I can help.
       </p>
     </form>
   );

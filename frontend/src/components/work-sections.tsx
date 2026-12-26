@@ -22,15 +22,14 @@ export function WorkSections({
       <section className="work-experience section-shell" id={embedded ? "work" : undefined}>
         <div className="section-intro">
           <p className="eyebrow">Work experience</p>
-          <Heading>2.5 years in <span>production C++.</span></Heading>
+          <Heading>2.5 years of <span>production software engineering.</span></Heading>
           <p>
             People Tech Group · Client: General Motors (Hyderabad).
-            {!embedded && " Expand each role for scope and impact."}
           </p>
         </div>
         <ScrollReveal className="experience-list">
           {experience.map((job) => (
-            <details className="experience-item" data-reveal key={job.role} open={embedded || job.current}>
+            <details className="experience-item" data-reveal key={job.role} open>
               <summary>
                 <span className="mono">{job.period}</span>
                 <span className="experience-role">
@@ -66,7 +65,7 @@ export function WorkSections({
         <ProjectScroll projects={projects} />
       </section>
 
-      <section className="capabilities-section section-shell">
+      <section className="capabilities-section section-shell" id="skills">
         <div className="section-heading">
           <div>
             <p className="eyebrow">Technical skills &amp; open source</p>
@@ -87,10 +86,9 @@ export function WorkSections({
           ))}
           <article className="capability-card capability-github" data-reveal>
             <h3>GitHub repositories</h3>
-            <p>
-              Repository links will appear here once public project URLs are
-              supplied.
-            </p>
+            <a className="text-link" href="https://github.com/Sainagaraja39022/Trip-Splitter" rel="noopener noreferrer" target="_blank">
+              Trip Splitter repository ↗
+            </a>
           </article>
         </ScrollReveal>
       </section>

@@ -5,6 +5,7 @@ const links = [
   { href: "/#about", label: "About" },
   { href: "/#work", label: "Work" },
   { href: "/#projects", label: "Projects" },
+  { href: "/#skills", label: "Skills" },
   { href: "/#contact", label: "Contact" },
 ];
 
@@ -19,9 +20,7 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
-      <Link className="button button-primary header-cta" href="/#contact">
-        Get in touch <span aria-hidden="true">↗</span>
-      </Link>
+      <a className="button button-primary header-cta" href="/Sai_Naga_Raja_SDE.pdf" rel="noopener noreferrer" target="_blank">View Resume ↗</a>
     </header>
   );
 }

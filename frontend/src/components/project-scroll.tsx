@@ -9,7 +9,7 @@ import { useReducedMotionPreference } from "./use-reduced-motion";
 export function ProjectHeading() {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotionPreference();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 65%"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 85%"] });
   const y = useTransform(scrollYProgress, [0, 1], ["100%", "0%"]);
   const opacity = useTransform(scrollYProgress, [0, 1], [0, 1]);
 

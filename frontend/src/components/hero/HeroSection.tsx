@@ -72,15 +72,12 @@ export function HeroSection() {
         </div>
         <div aria-hidden="true" className="cinematic-vignette" />
         <div className="cinematic-intro">
-          <h2>I build software that makes a difference.</h2>
+          <h2>I build reliable software and solve complex problems.</h2>
           <p>
-            I&apos;m Sai Naga Raja, a Software Developer passionate about solving
-            complex problems, building reliable applications, and creating
-            meaningful digital experiences.
-          </p>
-          <p>
-            With professional experience in C++ software development, I&apos;m
-            expanding into Java backend engineering and scalable applications.
+            I&apos;m Sai Naga Raja, a software developer with 2.5 years of
+            professional experience in C++ software engineering. I bring a
+            strong foundation in OOP, debugging, testing and code quality, and
+            I&apos;m extending that experience into Java backend development.
           </p>
           <a className="cinematic-work-link" href="#work">
             Explore my work <ArrowDownRight aria-hidden="true" size={16} />

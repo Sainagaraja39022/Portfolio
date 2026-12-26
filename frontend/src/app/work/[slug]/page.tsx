@@ -73,7 +73,7 @@ export default async function ProjectDetailPage({
             {project.contributions.length > 0 && (
               <section className="case-section">
                 <p className="eyebrow">02 · My contribution</p>
-                <h2>Feature integration, problem solving, and delivery.</h2>
+                <h2>Contributing to {project.title}.</h2>
                 <ul className="case-list">
                   {project.contributions.map((item) => <li key={item}>{item}</li>)}
                 </ul>
@@ -82,15 +82,13 @@ export default async function ProjectDetailPage({
             {project.approach && (
               <section className="case-section">
                 <p className="eyebrow">03 · Approach</p>
-                <h2>Build for predictable behavior and quality.</h2>
-                <p>{project.approach}</p>
+                <h2>{project.approach}</h2>
               </section>
             )}
             {project.results && (
               <section className="case-section">
                 <p className="eyebrow">04 · Result</p>
-                <h2>Measurable engineering outcomes.</h2>
-                <p>{project.results}</p>
+                <h2>{project.results}</h2>
               </section>
             )}
           </div>
