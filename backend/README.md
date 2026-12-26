@@ -82,6 +82,10 @@ relevant records alongside the portfolio data. In local development it reads the
 PDF in `frontend/public`; on Render it checks the public PDF for updates every
 five minutes. An unavailable or unreadable resume returns HTTP 503 rather than
 silently answering without it. Replace the public PDF when updating the resume.
+The resume's outdated employer name for the General Motors role is omitted from
+assistant context; Sai confirmed the portfolio's Quest Global entry is correct.
+This override does not change the PDF or its award attribution and should be
+removed after the resume is updated.
 
 The assistant sends the question, up to eight recent conversation messages, and
 selected public professional records to Groq. Conversation is held in the

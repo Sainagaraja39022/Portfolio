@@ -37,26 +37,33 @@ def test_resume_extracts_only_professional_sections_and_omits_private_lines() ->
     assert "Private detail" not in text
 
 
-def test_actual_resume_is_readable_and_conflicting_sources_are_retained() -> None:
+def test_actual_resume_uses_confirmed_employer_from_portfolio() -> None:
     resume = knowledge.extract_resume(knowledge.LOCAL_RESUME.read_bytes())
     prompt = knowledge.build_prompt("Where does Sai work?", [], resume)
     payload = json.loads(prompt[1]["content"])
     records = payload["source_records"]
-    assert any(item["source"] == "Resume" and "People Tech Group" in item["text"] for item in records)
+    experience = next(item for item in records if item["source"] == "Resume" and item["title"] == "Experience")
+    assert "People Tech Group" not in experience["text"]
+    assert "employer confirmed in portfolio" in experience["text"]
     assert any(item["source"] == "Portfolio" and "Quest Global" in item["text"] for item in records)
     assert PROFILE.experience_years in prompt[1]["content"]
     assert "explicitly flag both sources" in prompt[0]["content"]
     assert not any("@" in item.text for item in resume)
 
 
-def test_employer_discrepancy_is_flagged_only_while_sources_disagree() -> None:
-    resume = [knowledge.KnowledgeItem("Resume", "Experience", "People Tech Group", knowledge.RESUME_URL)]
-    answer = knowledge.add_employer_discrepancy("Sai works for Quest\u202fGlobal.", resume)
-    assert "resume names People Tech Group" in answer
-    assert "portfolio names Quest Global" in answer
-    corrected = [knowledge.KnowledgeItem("Resume", "Experience", "Quest Global", knowledge.RESUME_URL)]
-    assert knowledge.add_employer_discrepancy("Sai works for Quest Global.", corrected) == "Sai works for Quest Global."
-    assert knowledge.add_employer_discrepancy("Sai uses C++.", resume) == "Sai uses C++."
+def test_employer_correction_is_limited_to_outdated_gm_experience() -> None:
+    items = knowledge.parse_resume_text(
+        "Professional Experience\n"
+        "Developer at People Tech Group (General Motors)\n"
+        "Earlier role at People Tech Group (Another Client)\n"
+        "Awards and Achievements\n"
+        "Award from People Tech Group (General Motors)\n"
+    )
+    experience = next(item.text for item in items if item.title == "Experience")
+    achievements = next(item.text for item in items if item.title == "Achievements")
+    assert "Developer at [employer confirmed in portfolio] (General Motors)" in experience
+    assert "Earlier role at People Tech Group (Another Client)" in experience
+    assert "Award from People Tech Group (General Motors)" in achievements
 
 
 @pytest.mark.parametrize(
@@ -289,21 +296,6 @@ def test_chat_rejects_instruction_exfiltration_before_calling_provider(
     )
     assert response.status_code == 200
     assert "cannot share" in response.json()["answer"]
-
-
-def test_chat_does_not_guess_when_asked_about_disputed_employer(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    async def get_resume(_self: knowledge.ResumeKnowledge) -> list[knowledge.KnowledgeItem]:
-        return [knowledge.KnowledgeItem("Resume", "Experience", "People Tech Group", knowledge.RESUME_URL)]
-
-    monkeypatch.setattr(knowledge.ResumeKnowledge, "get", get_resume)
-    client = TestClient(create_app(Settings(allowed_origins=(), groq_api_key="test-key")))
-    response = client.post("/api/v1/chat", json={"message": "Which employer does Sai work for?"})
-    assert response.status_code == 200
-    assert "resume names People Tech Group" in response.json()["answer"]
-    assert "portfolio names Quest Global" in response.json()["answer"]
-    assert "needs clarification" in response.json()["answer"]
 
 
 def test_chat_rejects_oversized_history() -> None:

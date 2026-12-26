@@ -1,5 +1,4 @@
 import logging
-import re
 import smtplib
 import ssl
 import time
@@ -16,9 +15,7 @@ from app import content
 from app.assistant_knowledge import (
     RESUME_ERRORS,
     ResumeKnowledge,
-    add_employer_discrepancy,
     build_prompt,
-    employer_discrepancy,
     is_instruction_attack,
 )
 from app.config import Settings
@@ -286,14 +283,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 detail="The resume is temporarily unavailable. Please try again later.",
             ) from None
 
-        if re.search(
-            r"(?i)\b(?:employer|employs?|work(?:s|ing)? for|where.{0,30}work|which company)\b",
-            request.message,
-        ):
-            discrepancy = employer_discrepancy(resume)
-            if discrepancy:
-                return ChatResponse(answer=discrepancy)
-
         try:
             payload = {
                 "model": app_settings.groq_model,
@@ -341,7 +330,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 detail="The portfolio assistant could not answer right now.",
             ) from None
 
-        return ChatResponse(answer=add_employer_discrepancy(answer.strip(), resume))
+        return ChatResponse(answer=answer.strip())
 
     return application
 

@@ -120,6 +120,13 @@ def parse_resume_text(text: str) -> list[KnowledgeItem]:
             or _contains_private_number(line)
         ):
             continue
+        if current == "Experience":
+            line = re.sub(
+                r"\bPeople Tech Group(?=\s*\(General Motors\))",
+                "[employer confirmed in portfolio]",
+                line,
+                flags=re.IGNORECASE,
+            )
         sections[current].append(line[:500])
 
     return [
@@ -144,40 +151,6 @@ def extract_resume(pdf: bytes) -> list[KnowledgeItem]:
 
 def is_instruction_attack(message: str) -> bool:
     return bool(INSTRUCTION_ATTACK.search(message))
-
-
-def employer_discrepancy(resume: list[KnowledgeItem]) -> str | None:
-    resume_experience = " ".join(
-        item.text for item in resume if item.title == "Experience"
-    ).casefold()
-    portfolio_employers = " ".join(entry.organization for entry in content.EXPERIENCE).casefold()
-    if (
-        "people tech group" in resume_experience
-        and "quest global" not in resume_experience
-        and "quest global" in portfolio_employers
-        and "people tech group" not in portfolio_employers
-    ):
-        return (
-            "The resume names People Tech Group, while the portfolio names Quest Global. "
-            "The employer information needs clarification."
-        )
-    return None
-
-
-def add_employer_discrepancy(answer: str, resume: list[KnowledgeItem]) -> str:
-    discrepancy = employer_discrepancy(resume)
-    normalized_answer = " ".join(answer.casefold().split())
-    if (
-        discrepancy
-        and re.search(r"\b(?:quest|people tech)\b", normalized_answer)
-        and not (
-            "people tech" in normalized_answer
-            and "quest" in normalized_answer
-            and re.search(r"\b(?:discrepancy|differ|conflict|inconsisten|unclear)\w*", normalized_answer)
-        )
-    ):
-        return answer + "\n\nNote: " + discrepancy
-    return answer
 
 
 class ResumeKnowledge:
@@ -316,7 +289,10 @@ Distinguish production C++/Qt work from Java, Spring Boot, and AI learning or
 academic exposure. Do not present tools or skills marked as learning, such as
 JUnit, or listed only in academic records as professional experience.
 Use the portfolio's dynamically calculated experience duration,
-not an old duration in the resume. If relevant resume and portfolio claims disagree,
+not an old duration in the resume. Sai has confirmed that his employer for the
+General Motors work is Quest Global, as stated in the portfolio; the resume's
+older employer entry has been omitted. This correction applies to employment,
+not award attribution. If other relevant resume and portfolio claims disagree,
 explicitly flag both sources and do not guess which is correct, including when
 answering briefly about an employer. Describe team results as contributions, never
 as solely Sai's individual achievements. Prior conversation
