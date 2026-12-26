@@ -85,7 +85,7 @@ export function ContactForm() {
         </label>
       </div>
       <label>
-        <span>Subject or role (optional)</span>
+        <span>Subject or role</span>
         <input
           maxLength={160}
           minLength={3}

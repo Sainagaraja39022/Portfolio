@@ -7,6 +7,11 @@ is server-rendered from the FastAPI `/api/v1/portfolio` endpoint. The contact
 form and assistant send requests through a same-origin Next.js rewrite to the
 backend, so provider credentials stay server-side.
 
+The assistant retrieves public portfolio and resume information and sends the
+question and up to eight recent conversation messages to Groq. Conversations
+remain in the browser until cleared or the page is reloaded; visitors should
+not enter private information.
+
 The homepage navigation remains available while scrolling. About text reveals
 in reading order with a yellow highlight on the active word, project cards and their images respond to scroll, and the two
 opposite-moving skills ribbons can be paused. These effects respect reduced-motion preferences.
