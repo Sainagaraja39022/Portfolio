@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Portfolio } from "../lib/api";
+import { DecorativeIllustration } from "./decorative-illustration";
 import { HorizontalMarquee } from "./horizontal-marquee";
 import { ScrollReveal } from "./scroll-reveal";
 import { WordScrub } from "./word-scrub";
@@ -29,25 +30,31 @@ export function AboutSections({
               From engineering fundamentals to <span>reliable software.</span>
             </Heading>
           </div>
-          <div className="about-visual">
-            <Image
-              alt="Sai Naga Raja working at a desk"
-              className="cover-image"
-              fill
-              sizes="(max-width: 760px) 100vw, 360px"
-              src="/images/about-desk-portrait.png"
-            />
+          <div className="about-portrait-row">
+            <div className="about-visual">
+              <Image
+                alt="Sai Naga Raja working at a desk"
+                className="cover-image"
+                fill
+                sizes="(max-width: 760px) 100vw, 430px"
+                src="/images/about-desk-portrait.png"
+              />
+            </div>
+            <DecorativeIllustration className="about-code-art" variant="code" />
           </div>
         </div>
         <div className="about-details">
           <p className="about-experience">{profile.experience_years} of professional software experience</p>
           <WordScrub paragraphs={[profile.summary]} />
           <aside className="interests-card">
-            <p className="eyebrow">Building on the foundation</p>
-            <h2>Currently learning</h2>
-            <ol>
-              {interests.map((interest) => <li key={interest}>{interest}</li>)}
-            </ol>
+            <div className="interests-content">
+              <p className="eyebrow">Building on the foundation</p>
+              <h2>Currently learning</h2>
+              <ol>
+                {interests.map((interest) => <li key={interest}><span>{interest}</span></li>)}
+              </ol>
+            </div>
+            <DecorativeIllustration className="learning-orbit-art" variant="orbit" />
           </aside>
         </div>
       </section>

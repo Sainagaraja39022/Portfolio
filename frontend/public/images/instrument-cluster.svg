@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title">
+  <title id="title">Illustration of a generic digital car instrument cluster</title>
+  <defs>
+    <linearGradient id="background" x2="0" y2="1"><stop stop-color="#29333b"/><stop offset="1" stop-color="#080c10"/></linearGradient>
+    <linearGradient id="rim"><stop stop-color="#5a676b"/><stop offset=".5" stop-color="#151b1e"/><stop offset="1" stop-color="#566267"/></linearGradient>
+    <radialGradient id="screen"><stop stop-color="#1b303a"/><stop offset="1" stop-color="#080e13"/></radialGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1440v900H0z"/>
+  <path fill="#101519" stroke="url(#rim)" stroke-width="16" d="M65 265Q90 135 240 120H1200q150 15 175 145l-30 365q-8 125-145 145H240Q103 755 95 630z"/>
+  <rect x="142" y="188" width="1156" height="520" rx="70" fill="url(#screen)" stroke="#415158" stroke-width="4"/>
+  <circle cx="395" cy="447" r="177" fill="none" stroke="#30434a" stroke-width="19"/>
+  <path d="M270 572a177 177 0 1 1 250 0" fill="none" stroke="#f6ad67" stroke-width="17" stroke-linecap="round" stroke-dasharray="640 480"/>
+  <circle cx="1045" cy="447" r="177" fill="none" stroke="#30434a" stroke-width="19"/>
+  <path d="M920 572a177 177 0 1 1 250 0" fill="none" stroke="#8eb8c4" stroke-width="17" stroke-linecap="round" stroke-dasharray="370 750"/>
+  <g font-family="Arial,sans-serif" text-anchor="middle" fill="#f3f5ed">
+    <text x="395" y="465" font-size="108" font-weight="700">72</text>
+    <text x="395" y="508" font-size="22" letter-spacing="4">km/h</text>
+    <text x="1045" y="470" font-size="74" font-weight="700">D</text>
+    <text x="1045" y="515" font-size="20" letter-spacing="3">DRIVE</text>
+    <text x="720" y="340" font-size="18" letter-spacing="5" fill="#a8bdc2">INSTRUMENT CLUSTER</text>
+    <text x="720" y="515" font-size="24" fill="#becdd0">24°C</text>
+    <text x="720" y="608" font-size="20" fill="#91a6aa">A GENERIC VISUAL EXAMPLE</text>
+  </g>
+  <path d="M650 440l16-40q4-11 20-11h68q16 0 20 11l16 40v31H650z" fill="#1e343d" stroke="#f6ad67" stroke-width="4"/>
+  <path d="M669 438h102M676 400l-12 37m100-37 12 37" fill="none" stroke="#f6ad67" stroke-width="3"/>
+  <circle cx="674" cy="467" r="8" fill="#f6ad67"/><circle cx="766" cy="467" r="8" fill="#f6ad67"/>
+</svg>

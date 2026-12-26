@@ -160,7 +160,7 @@ PROJECTS = [
         results=(
             "Contributed to 2–5 seconds faster boot-up across most builds, with larger gains on selected clusters, and an 8–10% code coverage improvement."
         ),
-        image="/images/single-plane-hud.png",
+        image="/images/instrument-cluster.svg",
     ),
     Project(
         slug="trip-splitter",
@@ -186,7 +186,7 @@ PROJECTS = [
             "currency arithmetic. Data clears on reload."
         ),
         results="A client-side expense splitting workflow without a backend.",
-        image="/images/trip-splitter.png",
+        image="/images/trip-splitter-screenshot.png",
     ),
     Project(
         slug="ai-enhanced-developer-portfolio",
@@ -224,7 +224,7 @@ PROJECTS = [
         ],
         approach="Learn how application layers interact through a team project.",
         results="Practical exposure to frontend, backend and database integration.",
-        image="/images/banking-architecture.png",
+        image="/images/banking-project.svg",
     ),
     Project(
         slug="aws-cloud-project",
@@ -247,7 +247,7 @@ PROJECTS = [
         ],
         approach="Explore application storage, serverless processing, databases, and APIs with AWS services.",
         results="Learned how AWS storage, serverless compute, databases and APIs can support a cloud application.",
-        image="/images/aws-architecture.png",
+        image="/images/aws-project.svg",
     ),
 ]
 

@@ -1,10 +1,14 @@
 const conceptualImages = new Set([
-  "/images/single-plane-hud.png",
-  "/images/trip-splitter.png",
-  "/images/banking-architecture.png",
-  "/images/aws-architecture.png",
+  "/images/instrument-cluster.svg",
+  "/images/banking-project.svg",
+  "/images/aws-project.svg",
 ]);
 
 export function isConceptualProjectImage(image: string | null): boolean {
   return image !== null && conceptualImages.has(image);
+}
+
+export function isProjectScreenshot(image: string | null): boolean {
+  return image === "/images/trip-splitter-screenshot.png"
+    || image === "/images/portfolio-screenshot.png";
 }

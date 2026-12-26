@@ -604,6 +604,12 @@ h2 span,
   transition: transform 280ms cubic-bezier(0.2, 0, 0, 1);
 }
 
+.project-image img.project-screenshot,
+.case-image img.project-screenshot {
+  object-fit: contain;
+  background: #100e0c;
+}
+
 .project-image-motion {
   position: absolute;
   inset: -5% 0;
@@ -774,7 +780,7 @@ h2 span,
 
 .about-copy {
   min-width: 0;
-  max-width: 64ch;
+  width: 100%;
   padding-top: 2px;
 }
 
@@ -829,6 +835,7 @@ h2 span,
 .interests-card li {
   display: grid;
   grid-template-columns: 27px 1fr;
+  align-items: baseline;
   gap: 8px;
   color: var(--muted);
   font-size: 12px;
@@ -840,6 +847,7 @@ h2 span,
   content: "0" counter(interests);
   font-family: var(--mono);
   font-size: 9px;
+  line-height: inherit;
 }
 
 .about-principles {
@@ -904,7 +912,7 @@ h2 span,
 
 .achievement-row {
   display: grid;
-  grid-template-columns: minmax(110px, 0.45fr) minmax(0, 2.5fr) auto;
+  grid-template-columns: clamp(110px, 17vw, 250px) minmax(0, 1fr) 150px;
   align-items: center;
   gap: 18px;
   min-height: 88px;
@@ -946,7 +954,7 @@ h2 span,
   letter-spacing: -0.06em;
 }
 
-.work-experience .section-intro > p:not(.eyebrow) {
+.work-intro-copy > p:not(.eyebrow) {
   max-width: 360px;
 }
 
@@ -1460,7 +1468,7 @@ h2 span,
 .assistant-card {
   display: flex;
   flex-direction: column;
-  align-self: start;
+  align-self: stretch;
   padding: 20px;
 }
 
@@ -1490,6 +1498,8 @@ h2 span,
 
 .chat-messages {
   display: grid;
+  flex: 1;
+  align-content: start;
   gap: 8px;
   max-height: 240px;
   overflow-y: auto;
@@ -2082,11 +2092,11 @@ h2 span,
 .skill-ribbon-track {
   display: flex;
   width: max-content;
-  animation: skills-roll-right 85s linear infinite;
+  animation: skills-roll-left 85s linear infinite;
 }
 
 .skill-ribbon-mask:first-child .skill-ribbon-track {
-  animation-name: skills-roll-left;
+  animation-name: skills-roll-right;
 }
 
 .skill-ribbon-track.is-paused {
@@ -2234,7 +2244,7 @@ html {
 .engineering-marquee-track {
   display: flex;
   width: max-content;
-  animation: skills-roll-left 40s linear infinite;
+  animation: skills-roll-right 40s linear infinite;
 }
 
 .engineering-marquee-row {
@@ -2347,9 +2357,13 @@ html {
     gap: 16px;
   }
 
+  .interests-card {
+    flex-grow: 1;
+  }
+
   .contact-layout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: stretch;
   }
 }
 
@@ -2367,6 +2381,114 @@ html {
 .contact-form-wrap > p {
   font-size: 15px;
   line-height: 1.65;
+}
+
+.decorative-illustration {
+  display: block;
+  flex: none;
+  width: 100%;
+  color: #d3a271;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.about-portrait-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+}
+
+.about-visual {
+  flex: 0 1 430px;
+}
+
+.about-code-art,
+.learning-orbit-art,
+.work-circuit-art,
+.project-arrow-art {
+  display: none;
+}
+
+.interests-content {
+  min-width: 0;
+}
+
+.project-heading-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.contact-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+  margin-top: 23px;
+}
+
+.contact-actions .contact-links {
+  margin-top: 0;
+}
+
+.contact-badge {
+  display: block;
+  width: 106px;
+  flex: 0 0 106px;
+  color: var(--accent);
+}
+
+.contact-badge svg {
+  display: block;
+  width: 100%;
+  transition: transform 200ms ease, color 200ms ease;
+}
+
+.contact-badge:hover svg,
+.contact-badge:focus-visible svg {
+  color: var(--accent-soft);
+  transform: rotate(8deg);
+}
+
+@media (min-width: 1101px) {
+  .about-code-art {
+    display: block;
+    width: min(72px, 14%);
+  }
+
+  .interests-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(90px, 10vw, 145px);
+    align-content: stretch;
+    gap: 20px;
+  }
+
+  .learning-orbit-art {
+    display: block;
+    align-self: center;
+    animation: orbit-float 6s ease-in-out infinite;
+  }
+
+  .work-experience .section-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .work-circuit-art {
+    display: block;
+  }
+
+  .project-arrow-art {
+    display: block;
+    width: 110px;
+  }
+}
+
+@keyframes orbit-float {
+  50% { transform: translateY(-5px) rotate(3deg); }
 }
 
 @media (max-width: 900px) {
@@ -2401,6 +2523,10 @@ html {
 
   .horizontal-mask > div {
     transform: none !important;
+  }
+
+  .learning-orbit-art {
+    animation: none;
   }
 
   .skill-ribbon-mask .skill-ribbon-track,

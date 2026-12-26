@@ -5,7 +5,7 @@ import { ApiError } from "../../../components/api-error";
 import { SiteFooter } from "../../../components/site-footer";
 import { SiteHeader } from "../../../components/site-header";
 import { getPortfolio } from "../../../lib/api";
-import { isConceptualProjectImage } from "../../../lib/project-images";
+import { isConceptualProjectImage, isProjectScreenshot } from "../../../lib/project-images";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +51,7 @@ export default async function ProjectDetailPage({
           <figure className="case-image">
             <Image
               alt={`${project.title} ${isConceptualProjectImage(project.image) ? "conceptual illustration" : "project image"}`}
+              className={isProjectScreenshot(project.image) ? "project-screenshot" : undefined}
               fill
               priority
               sizes="(max-width: 760px) 100vw, 90vw"

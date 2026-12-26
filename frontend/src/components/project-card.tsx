@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import type { Project } from "../lib/api";
-import { isConceptualProjectImage } from "../lib/project-images";
+import { isConceptualProjectImage, isProjectScreenshot } from "../lib/project-images";
 import { useReducedMotionPreference } from "./use-reduced-motion";
 
 export function ProjectCard({
@@ -42,6 +42,7 @@ export function ProjectCard({
             <Image
               src={project.image}
               alt={`${project.title} ${isConceptualProjectImage(project.image) ? "conceptual illustration" : "project visual"}`}
+              className={isProjectScreenshot(project.image) ? "project-screenshot" : undefined}
               fill
               sizes="(max-width: 760px) 100vw, 50vw"
             />

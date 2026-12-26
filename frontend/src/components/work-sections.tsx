@@ -1,4 +1,5 @@
 import type { Portfolio } from "../lib/api";
+import { DecorativeIllustration } from "./decorative-illustration";
 import { HorizontalMarquee } from "./horizontal-marquee";
 import { ProjectHeading, ProjectScroll } from "./project-scroll";
 import { ScrollReveal } from "./scroll-reveal";
@@ -25,11 +26,12 @@ export function WorkSections({
     <>
       <section className="work-experience section-shell" id={embedded ? "work" : undefined}>
         <div className="section-intro">
-          <p className="eyebrow">Work experience</p>
-          <Heading>{profile.experience_years} of <span>production software engineering.</span></Heading>
-          <p>
-            Quest Global · Client: General Motors (Hyderabad).
-          </p>
+          <div className="work-intro-copy">
+            <p className="eyebrow">Work experience</p>
+            <Heading>{profile.experience_years} of <span>production software engineering.</span></Heading>
+            <p>Quest Global · Client: General Motors (Hyderabad).</p>
+          </div>
+          <DecorativeIllustration className="work-circuit-art" variant="circuit" />
         </div>
         <ScrollReveal className="experience-list">
           {experience.map((job) => (
@@ -64,7 +66,10 @@ export function WorkSections({
             <p className="eyebrow">Selected projects</p>
             <ProjectHeading />
           </div>
-          <span className="tag tag-accent">All ({projects.length})</span>
+          <div className="project-heading-meta">
+            <DecorativeIllustration className="project-arrow-art" variant="arrow" />
+            <span className="tag tag-accent">All ({projects.length})</span>
+          </div>
         </div>
         <ProjectScroll projects={projects} />
       </section>

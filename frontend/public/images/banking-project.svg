@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title">
+  <title id="title">Illustration of banking application technology layers</title>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#25201d"/><stop offset="1" stop-color="#0e1216"/></linearGradient></defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <rect x="112" y="93" width="1216" height="714" rx="28" fill="#121719" stroke="#5b4a3e" stroke-width="3"/>
+  <path d="M112 166h1216" stroke="#5b4a3e" stroke-width="3"/>
+  <circle cx="160" cy="130" r="8" fill="#f2a662"/><circle cx="187" cy="130" r="8" fill="#8f6e54"/><circle cx="214" cy="130" r="8" fill="#5a605b"/>
+  <g font-family="Arial,sans-serif">
+    <text x="171" y="245" fill="#f6ab67" font-size="21" letter-spacing="5">ACADEMIC TEAM PROJECT</text>
+    <text x="171" y="305" fill="#f6f1e9" font-size="46" font-weight="700">Banking Management System</text>
+    <text x="171" y="357" fill="#adbbb4" font-size="23">Exploring application and database integration</text>
+    <path d="M337 505h770" stroke="#9f704d" stroke-width="4" stroke-dasharray="10 10"/>
+    <g text-anchor="middle">
+      <rect x="195" y="421" width="285" height="170" rx="20" fill="#26302d" stroke="#759688" stroke-width="2"/>
+      <text x="337" y="485" fill="#f5f2e9" font-size="31" font-weight="700">React</text><text x="337" y="530" fill="#afc7bc" font-size="21">Frontend</text>
+      <rect x="578" y="421" width="285" height="170" rx="20" fill="#302720" stroke="#df9c64" stroke-width="2"/>
+      <text x="720" y="485" fill="#f5f2e9" font-size="31" font-weight="700">Spring Boot</text><text x="720" y="530" fill="#e1b992" font-size="21">Java backend</text>
+      <rect x="960" y="421" width="285" height="170" rx="20" fill="#222b32" stroke="#7999aa" stroke-width="2"/>
+      <text x="1102" y="485" fill="#f5f2e9" font-size="31" font-weight="700">MySQL</text><text x="1102" y="530" fill="#b3c5cd" font-size="21">Database</text>
+    </g>
+    <text x="171" y="704" fill="#a69b90" font-size="20">Technology overview · illustrative, not an architecture diagram</text>
+  </g>
+</svg>
