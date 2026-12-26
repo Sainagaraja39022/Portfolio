@@ -1,3 +1,5 @@
+import json
+
 import pytest
 import httpx
 from fastapi.testclient import TestClient
@@ -206,6 +208,86 @@ def test_contact_reports_success_only_after_email_delivery(
     assert response.status_code == 200
     assert response.json()["status"] == "sent"
     assert len(sent_messages) == 1
+
+
+@pytest.mark.parametrize(
+    ("provider_status", "provider_body", "expected_status"),
+    [
+        (200, {"id": "message-123"}, 200),
+        (403, {"message": "Rejected"}, 502),
+        (200, {}, 502),
+    ],
+)
+def test_contact_uses_resend_and_checks_provider_response(
+    monkeypatch: pytest.MonkeyPatch,
+    provider_status: int,
+    provider_body: dict[str, str],
+    expected_status: int,
+) -> None:
+    client = TestClient(
+        create_app(
+            Settings(
+                allowed_origins=(),
+                resend_api_key="test-key",
+                resend_from_email="portfolio@example.com",
+                contact_to_email="owner@example.com",
+            )
+        )
+    )
+    real_client = httpx.Client
+
+    def resend_response(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == "https://api.resend.com/emails"
+        assert request.headers["Authorization"] == "Bearer test-key"
+        payload = json.loads(request.content)
+        assert payload["to"] == ["owner@example.com"]
+        assert payload["reply_to"] == "priya@example.com"
+        assert "Please share role details" in payload["text"]
+        return httpx.Response(provider_status, json=provider_body)
+
+    def mocked_client(timeout: int) -> httpx.Client:
+        return real_client(transport=httpx.MockTransport(resend_response), timeout=timeout)
+
+    monkeypatch.setattr("app.main.httpx.Client", mocked_client)
+    response = client.post(
+        "/api/v1/contact",
+        json={
+            "name": "Priya Sharma",
+            "email": "priya@example.com",
+            "subject": "Backend role",
+            "message": "Please share role details and interview slots.",
+        },
+    )
+
+    assert response.status_code == expected_status
+    if expected_status == 200:
+        assert response.json()["status"] == "sent"
+        assert "delivered" not in response.json()["message"].lower()
+
+
+def test_incomplete_resend_config_does_not_fall_back_to_smtp() -> None:
+    client = TestClient(
+        create_app(
+            Settings(
+                allowed_origins=(),
+                resend_api_key="test-key",
+                smtp_host="smtp.example.com",
+                smtp_from_email="portfolio@example.com",
+                contact_to_email="owner@example.com",
+            )
+        )
+    )
+    response = client.post(
+        "/api/v1/contact",
+        json={
+            "name": "Priya Sharma",
+            "email": "priya@example.com",
+            "subject": "Backend role",
+            "message": "Please share role details and interview slots.",
+        },
+    )
+
+    assert response.status_code == 503
 
 
 def test_contact_rejects_invalid_email_and_honeypot(client: TestClient) -> None:

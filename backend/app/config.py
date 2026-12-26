@@ -61,6 +61,8 @@ class Settings:
     smtp_password: str | None = None
     smtp_from_email: str | None = None
     contact_to_email: str | None = None
+    resend_api_key: str | None = None
+    resend_from_email: str | None = None
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -77,4 +79,6 @@ class Settings:
             smtp_password=os.environ.get("SMTP_PASSWORD") or None,
             smtp_from_email=os.environ.get("SMTP_FROM_EMAIL") or None,
             contact_to_email=os.environ.get("CONTACT_TO_EMAIL") or None,
+            resend_api_key=os.environ.get("RESEND_API_KEY") or None,
+            resend_from_email=os.environ.get("RESEND_FROM_EMAIL") or None,
         )

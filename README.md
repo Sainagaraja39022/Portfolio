@@ -65,4 +65,6 @@ a trailing slash. Add a custom domain to the allowed origins when using one.
 Set `PORTFOLIO_API_URL` on the frontend to the backend origin. Set email and
 Groq secrets on the backend only. Review the
 [free-tier limitations](https://render.com/docs/free) before choosing a plan;
-the service filesystem is not persistent.
+the service filesystem is not persistent and outbound SMTP is blocked. Use
+the Resend HTTPS option described in the [backend README](backend/README.md)
+for contact email on a free backend.

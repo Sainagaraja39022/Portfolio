@@ -28,6 +28,50 @@ logger = logging.getLogger(__name__)
 
 
 def _send_contact_email(settings: Settings, request: ContactRequest) -> None:
+    if settings.resend_api_key or settings.resend_from_email:
+        if not (
+            settings.resend_api_key
+            and settings.resend_from_email
+            and settings.contact_to_email
+        ):
+            raise HTTPException(
+                status_code=503,
+                detail="Contact delivery is not configured. Please try again later.",
+            )
+        try:
+            with httpx.Client(timeout=10) as client:
+                response = client.post(
+                    "https://api.resend.com/emails",
+                    headers={"Authorization": f"Bearer {settings.resend_api_key}"},
+                    json={
+                        "from": settings.resend_from_email,
+                        "to": [settings.contact_to_email],
+                        "reply_to": request.email,
+                        "subject": f"Portfolio inquiry: {request.subject}",
+                        "text": (
+                            f"Name: {request.name}\n"
+                            f"Email: {request.email}\n"
+                            f"Inquiry type: {request.inquiry_type}\n\n"
+                            f"{request.message}"
+                        ),
+                    },
+                )
+                response.raise_for_status()
+                result = response.json()
+                if (
+                    not isinstance(result, dict)
+                    or not isinstance(result.get("id"), str)
+                    or not result["id"].strip()
+                ):
+                    raise ValueError("Email provider did not return a message ID")
+        except (httpx.HTTPError, ValueError):
+            logger.exception("Contact email provider request failed")
+            raise HTTPException(
+                status_code=502,
+                detail="The message could not be submitted. Please try again later.",
+            ) from None
+        return
+
     required_settings = (
         settings.smtp_host,
         settings.smtp_from_email,
@@ -203,7 +247,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         _send_contact_email(app_settings, request)
         return ContactResponse(
             status="sent",
-            message="Your message was delivered. Thank you for reaching out.",
+            message="Your message was submitted. Thank you for reaching out.",
         )
 
     @application.post("/api/v1/chat", response_model=ChatResponse, tags=["assistant"])

@@ -1,6 +1,6 @@
 # Portfolio API
 
-FastAPI serves the portfolio content, sends contact messages through SMTP,
+FastAPI serves the portfolio content, sends contact messages through SMTP or Resend,
 and optionally answers portfolio questions through Groq. The Groq key and mail
 credentials are read only by the backend.
 
@@ -54,11 +54,20 @@ illustrative and does not contain proprietary client visuals. Repository URLs,
 demo URLs, and achievement verification links remain absent when none were
 provided.
 
-Contact requests are validated and sent by SMTP; they are not persisted.
+Contact requests are validated and sent by SMTP or Resend; they are not persisted.
 Configure `SMTP_HOST`, `SMTP_FROM_EMAIL`, and `CONTACT_TO_EMAIL`, plus optional
 `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_PORT` (587 for STARTTLS or 465 for
 implicit TLS). Until delivery is configured, the endpoint returns HTTP 503
 instead of reporting a false success.
+
+For Render's free tier, which blocks outbound SMTP, configure `RESEND_API_KEY`,
+`RESEND_FROM_EMAIL`, and `CONTACT_TO_EMAIL` instead. Resend takes precedence
+over SMTP if either Resend setting is present; incomplete configuration returns
+HTTP 503. Set the sender to an address on a verified Resend domain for
+production. Resend's `onboarding@resend.dev` sender is restricted to testing
+with the account's own email address. A successful response means the provider
+accepted the message, not that it reached the inbox. Keep API keys in the
+backend environment, never in the frontend or Git.
 
 The assistant requires `GROQ_API_KEY`; `GROQ_MODEL` defaults to
 `openai/gpt-oss-20b`. Without the key, `/api/v1/chat` returns HTTP 503.
