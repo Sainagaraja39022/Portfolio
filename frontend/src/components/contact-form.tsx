@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-type ApiMessage = { detail?: string; message?: string };
+type ApiMessage = { detail?: string; message?: string; status?: string };
 
 export function ContactForm() {
   const [status, setStatus] = useState("");
@@ -42,9 +42,11 @@ export function ContactForm() {
             ? result.detail
             : `Message delivery failed (HTTP ${response.status}).`,
         );
-      } else {
-        setStatus(result.message ?? "Your message was delivered.");
+      } else if (result.status === "sent" && typeof result.message === "string") {
+        setStatus(result.message);
         formElement.reset();
+      } else {
+        setError("The contact service did not confirm delivery. Please try again.");
       }
     } catch (requestError) {
       if (!(requestError instanceof TypeError)) {

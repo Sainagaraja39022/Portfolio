@@ -5,6 +5,7 @@ import { ApiError } from "../../../components/api-error";
 import { SiteFooter } from "../../../components/site-footer";
 import { SiteHeader } from "../../../components/site-header";
 import { getPortfolio } from "../../../lib/api";
+import { isConceptualProjectImage } from "../../../lib/project-images";
 
 export const dynamic = "force-dynamic";
 
@@ -46,16 +47,16 @@ export default async function ProjectDetailPage({
         {project.image && (
           <figure className="case-image">
             <Image
-              alt={`${project.title} illustrative project image`}
+              alt={`${project.title} ${isConceptualProjectImage(project.image) ? "conceptual illustration" : "project image"}`}
               fill
               priority
               sizes="(max-width: 760px) 100vw, 90vw"
               src={project.image}
             />
-            {project.slug === "single-plane-hud" && (
+            {isConceptualProjectImage(project.image) && (
               <figcaption>
-                Generic illustrative schematic of projection layers. No
-                proprietary client visuals are shown.
+                Conceptual illustration, not a product screenshot or verified
+                architecture diagram.
               </figcaption>
             )}
           </figure>

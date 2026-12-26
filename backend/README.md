@@ -16,6 +16,23 @@ uvicorn app.main:app --reload
 
 The interactive API documentation is available at `/docs`.
 
+### Enable email and the assistant
+
+The example configuration is prefilled to send contact messages to the
+portfolio email address using Gmail. If `.env` does not already exist:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+In the local `.env`, set `SMTP_PASSWORD` to a Google app password for the
+configured Gmail account. Google requires 2-Step Verification before an app
+password can be created. Set `GROQ_API_KEY` to a Groq API key to enable the
+assistant. Restart the backend after editing `.env`.
+
+Keep both credentials private: do not commit `.env` or paste credentials into
+chat. The same variables must be configured on the backend host for deployment.
+
 ## Endpoints
 
 | Method | Path | Purpose |

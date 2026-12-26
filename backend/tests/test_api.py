@@ -52,6 +52,22 @@ def test_profile_and_education_endpoints_serve_portfolio_content(
     assert education.json()[0]["grade"] == "9.04 CGPA"
 
 
+def test_portfolio_uses_resume_project_stacks_and_distinct_role_details(
+    client: TestClient,
+) -> None:
+    portfolio = client.get("/api/v1/portfolio").json()
+    projects = {project["slug"]: project for project in portfolio["projects"]}
+    assert projects["banking-management-system"]["tags"] == [
+        "Java", "React", "Spring Boot", "MySQL"
+    ]
+    assert projects["aws-cloud-project"]["tags"] == [
+        "AWS", "S3", "Lambda", "DynamoDB", "API Gateway"
+    ]
+    associate = portfolio["experience"][0]
+    assert len(associate["responsibilities"]) == 2
+    assert len(portfolio["experience"]) == 2
+
+
 @pytest.mark.parametrize(
     "path",
     [

@@ -1,36 +1,60 @@
+"use client";
+
+import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { useRef } from "react";
 import type { Project } from "../lib/api";
+import { isConceptualProjectImage } from "../lib/project-images";
+import { useReducedMotionPreference } from "./use-reduced-motion";
 
 export function ProjectCard({
   project,
   featured = false,
+  index,
 }: {
   project: Project;
   featured?: boolean;
+  index: number;
 }) {
+  const ref = useRef<HTMLElement>(null);
+  const reduced = useReducedMotionPreference();
+  const { scrollYProgress: revealProgress } = useScroll({ target: ref, offset: ["start end", "start 55%"] });
+  const { scrollYProgress: imageProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const x = useTransform(revealProgress, [0, 1], [index % 2 === 0 ? "-3%" : "3%", "0%"]);
+  const y = useTransform(revealProgress, [0, 1], [18, 0]);
+  const opacity = useTransform(revealProgress, [0, 1], [0.72, 1]);
+  const imageY = useTransform(imageProgress, [0, 1], ["-3%", "3%"]);
+
   return (
-    <article className={`project-card${featured ? " project-card-featured" : ""}`}>
+    <motion.article
+      className={`project-card${featured ? " project-card-featured" : ""}`}
+      ref={ref}
+      style={{ x: reduced ? "0%" : x, y: reduced ? 0 : y, opacity: reduced ? 1 : opacity }}
+    >
       <Link
         className="project-image"
         href={`/work/${project.slug}`}
         aria-label={`Read the ${project.title} case study`}
       >
         {project.image ? (
-          <Image
-            src={project.image}
-            alt={`${project.title} project visual`}
-            fill
-            sizes="(max-width: 760px) 100vw, 50vw"
-          />
+          <motion.div className="project-image-motion" style={{ y: reduced ? "0%" : imageY }}>
+            <Image
+              src={project.image}
+              alt={`${project.title} ${isConceptualProjectImage(project.image) ? "conceptual illustration" : "project visual"}`}
+              fill
+              sizes="(max-width: 760px) 100vw, 50vw"
+            />
+          </motion.div>
         ) : (
           <span className="image-placeholder">{project.title}</span>
         )}
+        {isConceptualProjectImage(project.image) && <span className="project-image-label">Conceptual illustration</span>}
       </Link>
       <div className="project-card-body">
         <div className="project-meta">
           <span className="tag tag-accent">{project.category}</span>
-          <span className="mono">{project.tags.slice(0, 3).join(" · ")}</span>
+          <span className="mono">{project.tags.join(" · ")}</span>
         </div>
         <h3>
           <Link href={`/work/${project.slug}`}>{project.title}</Link>
@@ -40,6 +64,6 @@ export function ProjectCard({
           Read case study <span aria-hidden="true">↗</span>
         </Link>
       </div>
-    </article>
+    </motion.article>
   );
 }

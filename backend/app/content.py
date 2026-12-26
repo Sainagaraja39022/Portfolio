@@ -70,7 +70,6 @@ EXPERIENCE = [
         ),
         technologies=["C++", "Qt / QML", "Static Analysis"],
         responsibilities=[
-            "Drive Single Plane HUD feature delivery and 2D/3D content integration across 40+ vehicle models.",
             "Resolve complex cross-layer rendering and state-management defects under strict automotive timelines.",
             "Lead static code analysis reviews and enforce quality gates before release.",
         ],
@@ -163,7 +162,7 @@ PROJECTS = [
             "implementing account creation, transaction validation, and "
             "relational persistence."
         ),
-        tags=["Java", "Spring Boot", "SQL"],
+        tags=["Java", "React", "Spring Boot", "MySQL"],
         category="Academic team project",
         role="Academic team project",
         problem=(
@@ -183,22 +182,22 @@ PROJECTS = [
         slug="aws-cloud-project",
         title="AWS Cloud Project",
         summary=(
-            "Academic cloud deployment exploring compute provisioning, object "
-            "storage, and managed relational databases on AWS."
+            "Academic cloud project exploring storage, serverless compute, "
+            "database services, and API integration on AWS."
         ),
-        tags=["AWS", "EC2", "S3", "RDS"],
+        tags=["AWS", "S3", "Lambda", "DynamoDB", "API Gateway"],
         category="Academic cloud project",
         role="Academic project",
         problem=(
-            "Explore how compute, object storage, and managed relational "
-            "database services fit together in a cloud deployment."
+            "Explore how cloud storage, serverless compute, databases, and "
+            "APIs fit together in a cloud application."
         ),
         contributions=[
-            "Explored compute provisioning with Amazon EC2.",
-            "Used Amazon S3 for object storage and Amazon RDS for relational data.",
+            "Worked with Amazon S3, Lambda, DynamoDB, and API Gateway.",
+            "Gained exposure to cloud storage, serverless computing, and API integration.",
         ],
-        approach="Map application compute, object storage, and relational data to AWS services.",
-        results="An academic cloud deployment project using AWS compute, storage, and database services.",
+        approach="Explore application storage, serverless processing, databases, and APIs with AWS services.",
+        results="An academic cloud project using AWS storage, serverless compute, databases, and API services.",
         image="/images/aws-architecture.png",
     ),
 ]

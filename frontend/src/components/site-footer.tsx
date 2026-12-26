@@ -9,10 +9,9 @@ export function SiteFooter() {
       </div>
       <nav aria-label="Footer navigation">
         <Link href="/">Home</Link>
-        <Link href="/about">About</Link>
-        <Link href="/work">Work &amp; Projects</Link>
-        <Link href="/contact">Contact</Link>
-        <a className="top-link" href="#top">↑ Top</a>
+        <Link href="/#about">About</Link>
+        <Link href="/#work">Work &amp; Projects</Link>
+        <Link href="/#contact">Contact</Link>
       </nav>
     </footer>
   );
