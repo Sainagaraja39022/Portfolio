@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { parseAssistantAnswer } from "../lib/assistant-answer";
+
 type ChatMessage = { role: "user" | "assistant"; text: string };
 type ChatResult = { answer?: string; detail?: string };
 
@@ -12,28 +14,12 @@ const suggestions = [
 ];
 
 function AnswerText({ text }: { text: string }) {
-  const allowedHosts = new Set(["sainagaraja.onrender.com", "github.com", "doi.org", "www.linkedin.com"]);
-  return text.split(/(\*\*[^*\n]+\*\*|https:\/\/[^\s<>]+)/g).map((part, index) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={`${index}-${part}`}>{part.slice(2, -2)}</strong>;
+  return parseAssistantAnswer(text).map((part, index) => {
+    if (part.kind === "bold") return <strong key={index}>{part.text}</strong>;
+    if (part.kind === "link") {
+      return <a href={part.href} key={index} rel="noopener noreferrer" target="_blank">{part.text}</a>;
     }
-    if (!part.startsWith("https://")) return part;
-    const url = part.replace(/[.,!?;:)\]]+$/, "");
-    try {
-      const parsed = new URL(url);
-      if (!parsed.username && !parsed.password && allowedHosts.has(parsed.hostname)) {
-        return (
-          <span key={`${index}-${url}`}>
-            <a href={url} rel="noopener noreferrer" target="_blank">{url}</a>
-            {part.slice(url.length)}
-          </span>
-        );
-      }
-    } catch (error) {
-      if (!(error instanceof TypeError)) throw error;
-      return part;
-    }
-    return part;
+    return part.text;
   });
 }
 

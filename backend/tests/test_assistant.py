@@ -138,6 +138,14 @@ def test_prompt_treats_conversation_as_data_and_redacts_common_secrets() -> None
     assert json.loads(messages[1]["content"])["untrusted_conversation"][1]["role"] == "assistant"
 
 
+def test_prompt_requests_short_answers_and_plain_urls() -> None:
+    messages = knowledge.build_prompt("How can I contact Sai?", [], [])
+    instructions = messages[0]["content"]
+    assert "at most two short sentences" in instructions
+    assert "one short sentence per line" in instructions
+    assert "one supplied URL as plain text, not Markdown" in instructions
+
+
 def test_resume_cache_refreshes_when_local_file_changes(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
