@@ -7,14 +7,8 @@ type ChatResult = { answer?: string; detail?: string };
 
 const welcome = "Hi! I’m Sai’s AI portfolio assistant. Ask me about his professional experience, projects, technical skills, achievements or career journey. I can also help you explore his resume.";
 const suggestions = [
-  "Tell me about Sai in 30 seconds.",
-  "What makes Sai a good fit for a Java backend role?",
-  "What impact has Sai delivered at work?",
-  "Walk me through his best projects.",
-  "What technologies does Sai use professionally?",
-  "What is Sai currently learning in AI?",
-  "What awards and publications does Sai have?",
-  "How can I contact Sai or view his resume?",
+  "How does Sai’s production software experience prepare him for Java backend roles?",
+  "What is Sai learning in Java, DSA, and backend development?",
 ];
 
 function AnswerText({ text }: { text: string }) {
@@ -48,7 +42,6 @@ export function AssistantChat() {
   const [question, setQuestion] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const [showMore, setShowMore] = useState(false);
   const sendingRef = useRef(false);
   const sessionId = useRef("");
   const messagesRef = useRef<HTMLDivElement>(null);
@@ -120,13 +113,11 @@ export function AssistantChat() {
     setMessages([]);
     setQuestion("");
     setError("");
-    setShowMore(false);
   }
 
   const unusedSuggestions = suggestions.filter(
     (suggestion) => !messages.some((entry) => entry.role === "user" && entry.text === suggestion),
   );
-  const visibleSuggestions = showMore ? unusedSuggestions : unusedSuggestions.slice(0, 4);
 
   return (
     <section className="assistant-card" aria-labelledby="assistant-title">
@@ -152,18 +143,13 @@ export function AssistantChat() {
         ))}
         {sending && <p className="chat-pending" role="status">Thinking…</p>}
       </div>
-      {visibleSuggestions.length > 0 && (
+      {unusedSuggestions.length > 0 && (
         <section className="chat-suggestions" aria-label="Suggested questions">
-          {visibleSuggestions.map((suggestion) => (
+          {unusedSuggestions.map((suggestion) => (
             <button disabled={sending} key={suggestion} onClick={() => void ask(suggestion)} type="button">
               {suggestion}
             </button>
           ))}
-          {unusedSuggestions.length > 4 && (
-            <button aria-expanded={showMore} onClick={() => setShowMore(!showMore)} type="button">
-              {showMore ? "Fewer questions" : "More questions"}
-            </button>
-          )}
         </section>
       )}
       {error && <p className="form-message form-error" role="alert">{error} Use the message form if you need a reply.</p>}

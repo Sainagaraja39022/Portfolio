@@ -91,6 +91,24 @@ def test_follow_up_retrieval_uses_previous_question() -> None:
     assert any("Banking Management System" in item.title for item in items)
 
 
+def test_java_role_prompt_highlights_transferable_strengths_and_relevant_learning() -> None:
+    resume = knowledge.extract_resume(knowledge.LOCAL_RESUME.read_bytes())
+    messages = knowledge.build_prompt(
+        "How does Sai's production software experience prepare him for Java backend roles?",
+        [],
+        resume,
+    )
+    records = json.loads(messages[1]["content"])["source_records"]
+    context = " ".join(item["text"] for item in records)
+
+    assert "lead with relevant demonstrated strengths" in messages[0]["content"]
+    assert "Never imply" in messages[0]["content"]
+    assert "production IPC software using C++" in context
+    assert "Scaler Academy learning in Core Java (including loops)" in context
+    assert "low-level design (LLD)" in context
+    assert "Banking Management System" in context
+
+
 def test_portfolio_records_link_to_existing_pages() -> None:
     items = knowledge.portfolio_knowledge()
     profile = next(item for item in items if item.title == "Profile and current experience")

@@ -63,6 +63,7 @@ QUERY_ALIASES = {
     "work": {"experience", "professional", "production", "contribution"},
     "impact": {"results", "contribution", "improvement", "performance"},
     "role": {"experience", "skills", "backend"},
+    "backend": {"education", "training", "learning", "java", "project"},
     "learning": {"training", "education", "scaler"},
     "awards": {"achievements", "award", "publication"},
     "professionally": {"production", "professional", "experience"},
@@ -275,7 +276,11 @@ def retrieve_knowledge(
 
     remaining = [item for item in portfolio + resume if item not in core]
     selected = sorted(remaining, key=rank, reverse=True)
-    core.extend(item for item in selected[:8] if rank(item) > 0)
+    relevant = [item for item in selected if rank(item) > 0]
+    core.extend(relevant[:8])
+    relevant_resume = next((item for item in relevant if item.source == "Resume"), None)
+    if relevant_resume is not None and relevant_resume not in core:
+        core.append(relevant_resume)
     return core
 
 
@@ -288,6 +293,12 @@ results, experience, links, or project architecture. Redirect unrelated requests
 Distinguish production C++/Qt work from Java, Spring Boot, and AI learning or
 academic exposure. Do not present tools or skills marked as learning, such as
 JUnit, or listed only in academic records as professional experience.
+When asked about Sai's fit for a role, lead with relevant demonstrated strengths
+and explain how his production software experience transfers to the role. Present
+his Java, DSA, and backend study or academic project exposure as real progress,
+while clearly distinguishing it from paid Java backend experience. Never imply
+that learning Java backend makes him unqualified. Refer to Sai directly and
+respectfully, not as an unrelated or generic candidate.
 Use the portfolio's dynamically calculated experience duration,
 not an old duration in the resume. Sai has confirmed that his employer for the
 General Motors work is Quest Global, as stated in the portfolio; the resume's

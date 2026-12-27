@@ -51,7 +51,9 @@ EDUCATION = [
         degree="Core Java, DSA & AI",
         institution="Scaler Academy",
         details=(
-            "2026–present · Core Java, DSA and backend learning ongoing. "
+            "2026–present · Ongoing Scaler Academy learning in Core Java (including loops), "
+            "data structures and algorithms, backend development, low-level design (LLD) "
+            "and high-level design (HLD). "
             "AI & Agents training covered LLMs, prompting, safety, RAG, n8n/Zapier "
             "automation, agent systems, AI-assisted development and a capstone introduction."
         ),
